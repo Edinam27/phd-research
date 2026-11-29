@@ -20,6 +20,7 @@ import { cn, initials } from "@/lib/utils";
 import { postJson, getJson } from "@/lib/client";
 import type { NotebookSummary } from "@/lib/types";
 import { Badge, Button, Spinner } from "@/components/ui";
+import { MobileBottomNav } from "@/components/pwa/mobile-bottom-nav";
 import { TokenExhaustedModal } from "@/components/token-exhausted-modal";
 import { LowBalanceBanner } from "@/components/low-balance-banner";
 
@@ -80,6 +81,17 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   const activeNotebookId = pathname.match(/^\/notebooks\/([^/]+)/)?.[1] ?? null;
   const navItems = user.isAdmin ? [...PRIMARY_NAV, ADMIN_NAV] : PRIMARY_NAV;
 
+  /**
+   * "New notebook" from the sidebar.
+   *
+   * The dashboard opens its dialog from `?new=1`, read once as the modal's
+   * initial state — so a second click on a URL that still says `new=1` changed
+   * nothing. Every click therefore carries a fresh `newAt`, and the dashboard
+   * drops the query once it has acted on it, so the first click opens the modal
+   * and so does the tenth.
+   */
+  const newNotebookHref = `/dashboard?new=1&newAt=${Date.now()}`;
+
   const sidebar = (
     <div className="flex h-full flex-col bg-ink text-white">
       <div className="flex items-center gap-2.5 px-4 py-4">
@@ -127,7 +139,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
         <div className="flex items-center justify-between px-4 pb-2">
           <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">Notebooks</p>
           <Link
-            href="/dashboard?new=1"
+            href={newNotebookHref}
             className="rounded-xs p-1 text-ink-muted transition-colors hover:bg-ink-3 hover:text-white"
             aria-label="New notebook"
             title="New notebook"
@@ -207,6 +219,12 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
     <div className="flex min-h-screen">
       <aside className="no-print sticky top-0 hidden h-screen w-64 shrink-0 lg:block">{sidebar}</aside>
 
+      <MobileBottomNav
+        items={navItems}
+        pathname={pathname}
+        onOpenNotebooks={() => setOpen(true)}
+      />
+
       {open ? (
         <div className="no-print fixed inset-0 z-50 lg:hidden">
           <button
@@ -235,7 +253,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
 
         <LowBalanceBanner isAdmin={user.isAdmin} />
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
       </div>
 
       <TokenExhaustedModal />

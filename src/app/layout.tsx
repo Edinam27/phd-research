@@ -4,6 +4,8 @@ import "./globals.css";
 
 import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/seo/gtm";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo/json-ld";
+import { InstallPrompt } from "@/components/pwa/install-prompt";
+import { ServiceWorkerRegister } from "@/components/pwa/sw-register";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -45,6 +47,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/icon.svg",
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 
@@ -65,6 +68,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <GoogleTagManagerNoScript />
         <GoogleTagManager />
         {children}
+        <InstallPrompt />
+        <ServiceWorkerRegister />
       </body>
     </html>
   );

@@ -39,7 +39,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <h1 className="mt-14 max-w-xl font-serif text-[2.6rem] leading-[1.12] tracking-tight">
             Turn a stack of articles into a defended literature review and a draft you can submit
           </h1>
-          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-ink-2">
+          <p className="mt-5 max-w-lg text-[15px] leading-relaxed text-white">
             Built around two documents you already have: your review taxonomy and your journal&apos;s publication
             guideline. The app does the reading, the tabulating and the drafting. You keep the judgement.
           </p>
@@ -50,14 +50,14 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
                 <span className="mt-0.5 font-mono text-[11px] text-accent-soft/80">{item.step}</span>
                 <div>
                   <p className="text-[14px] font-medium text-white">{item.title}</p>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{item.body}</p>
+                  <p className="mt-1 text-[13px] leading-relaxed text-white">{item.body}</p>
                 </div>
               </li>
             ))}
           </ol>
         </div>
 
-        <div className="relative border-t border-ink-line pt-6 text-[12px] text-ink-2">
+        <div className="relative border-t border-ink-line pt-6 text-[12px] text-white">
           Every claim the models write is drawn from your own evidence matrix. Citations you have not read are
           flagged, not invented.
         </div>

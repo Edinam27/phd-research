@@ -1,4 +1,4 @@
-import { appOrigin } from "@/lib/auth";
+import { PRODUCTION_ORIGIN } from "@/lib/domain";
 
 /**
  * Central site metadata and SEO constants.
@@ -17,23 +17,17 @@ export const SITE_DESCRIPTION =
  * The origin the sitemap and canonical tags publish.
  *
  * An explicit `APP_URL` wins. Without one — the default on Vercel, where
- * `SITE_URL` is evaluated at build time and no request exists — the site falls
- * back to the deployment's own host from `VERCEL_URL` (or
- * `VERCEL_PROJECT_PRODUCTION_URL`) instead of the loopback default, so a
- * production build never publishes localhost URLs in metadata, robots.txt or
- * the sitemap.
+ * `SITE_URL` is evaluated at build time and no request exists — the site
+ * publishes the purchased production domain. The old `VERCEL_URL` fallbacks
+ * are gone on purpose: with kadiresearch.com live, a production build must
+ * never emit a vercel.app or localhost URL into metadata, robots.txt or the
+ * sitemap.
  */
 function resolveSiteUrl(): string {
   const configured = process.env.APP_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
 
-  const deploymentHost =
-    process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ??
-    process.env.VERCEL_URL?.trim() ??
-    process.env.VERCEL_BRANCH_URL?.trim();
-  if (deploymentHost) return `https://${deploymentHost.replace(/\/+$/, "")}`;
-
-  return appOrigin();
+  return PRODUCTION_ORIGIN;
 }
 
 export const SITE_URL = resolveSiteUrl();
@@ -51,6 +45,13 @@ export const SITE_KEYWORDS = [
   "research synthesis tool",
   "thesis writing software",
   "publication guideline checker",
+  // Ghana geo-targeted terms
+  "research tools in Ghana",
+  "PhD research tools Ghana",
+  "thesis writing software Ghana",
+  "literature review software Ghana",
+  "academic research software Ghana",
+  "research apps for students in Ghana",
 ] as const;
 
 /** The two product surfaces the homepage is split into. */
@@ -58,6 +59,7 @@ export const PRIMARY_NAV = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/why-kadi", label: "Why Kadi" },
+  { href: "/ghana", label: "Ghana" },
   { href: "/blog", label: "Blog" },
   { href: "/faq", label: "FAQ" },
 ] as const;

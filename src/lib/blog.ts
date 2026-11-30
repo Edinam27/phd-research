@@ -197,6 +197,92 @@ const RAW_POSTS: Omit<BlogPost, "readingMinutes">[] = [
       },
     ],
   },
+  {
+    slug: "best-research-tools-for-phd-students-in-ghana",
+    title: "The best research tools for PhD students in Ghana (2026 guide)",
+    description:
+      "The tool stack a Ghanaian doctoral candidate actually needs — reference managers, PDF readers, the literature review workspace — what each stage demands, and what it costs in cedis.",
+    publishedTime: "2026-11-26",
+    category: "Ghana",
+    featured: true,
+    blocks: [
+      {
+        type: "paragraph",
+        text: "A PhD in Ghana runs on a specific rhythm: coursework, a proposal defence, the literature review, fieldwork, and a viva where a committee asks you to defend every row of your review. The tool stack that gets you through it has three layers — and only one of them is hard to get in cedis.",
+      },
+      { type: "heading", text: "Layer one: keep the citations straight" },
+      {
+        type: "paragraph",
+        text: "A reference manager is non-negotiable. Zotero is free and handles APA and the departmental styles most Ghanaian universities specify; Mendeley remains common where supervisors already share libraries. Neither writes your review — they keep the citation plumbing honest so the review can be checked line by line.",
+      },
+      { type: "heading", text: "Layer two: read the papers" },
+      {
+        type: "paragraph",
+        text: "Your reading happens in a PDF reader and your university library's e-resources — at Legon the Balme Library databases, at KNUST the institutional subscriptions, everywhere the open repositories that carry the West African literature. The bottleneck is never access; it is what happens to forty downloaded papers afterwards.",
+      },
+      { type: "heading", text: "Layer three: the literature review itself" },
+      {
+        type: "paragraph",
+        text: "This is where most candidates lose months. The evidence matrix your supervisor expects — every article one row, eleven columns from author to limitations — has to be built by hand in Excel, then re-summarised into themes, then drafted. Kadi Research Studio automates exactly that layer: a PDF becomes a structured row, the rows you reviewed become a synthesis, and drafts are written against your department's guideline and audited before submission.",
+      },
+      {
+        type: "quote",
+        text: "The tools that matter are the ones that make your thinking comparable and traceable — not the ones that write paragraphs you cannot defend at the viva.",
+      },
+      { type: "heading", text: "What it costs in Ghana" },
+      {
+        type: "list",
+        items: [
+          "Zotero — free, forever, with browser connectors.",
+          "Library access — through your institution; Interlibrary loan where a journal is not held.",
+          "Kadi Research Studio — 100,000 free tokens on signup, then prepaid token packs from $10 (about 150 cedis at the Paystack checkout rate) paid by mobile money. No subscription.",
+        ],
+      },
+      { type: "heading", text: "The stack, assembled" },
+      {
+        type: "paragraph",
+        text: "Read in your browser with your reference manager capturing citations. Send the PDFs worth keeping to your evidence matrix. Let the matrix fill row by row — every AI-drafted cell flagged for your eye. Synthesise across the rows you actually reviewed. Draft to your guideline. That stack costs almost nothing to start and is defensible at the viva, which is the only test that counts.",
+      },
+    ],
+  },
+  {
+    slug: "literature-review-ghanaian-thesis",
+    title: "Writing a literature review for a Ghanaian thesis: the committee's actual test",
+    description:
+      "What a Ghanaian university committee looks for in a literature review — the matrix, the synthesis, the defensible gap — and how to build each without losing a year to Excel.",
+    publishedTime: "2026-11-27",
+    category: "Ghana",
+    blocks: [
+      {
+        type: "paragraph",
+        text: "From Legon to UDS, the Ghanaian thesis literature review is judged by the same three questions: Did you read what you cite? Can you compare what you read? And where is the gap you can defend? Tools do not change the questions — they change how fast you can answer them with evidence.",
+      },
+      { type: "heading", text: "Question one: did you actually read it?" },
+      {
+        type: "paragraph",
+        text: "Ghanaian examiners probe rows, not vibes. They pick an article from your reference list and ask what it found, how it measured it, and what it left out. A review built from abstracts collapses under that probing. A review built on an evidence matrix — one row per article, eleven columns deep — holds, because every claim on the page traces to a cell you filled.",
+      },
+      { type: "heading", text: "Question two: can you compare it?" },
+      {
+        type: "paragraph",
+        text: "Comparison needs shared axes. When your forty studies sit in one matrix with theory, methodology and findings as columns, the comparison is reading across a column instead of reconstructing from memory. Where two credible studies disagree, the interesting answer is why — context, measurement, sample — and naming that reason is what moves a review from summary to scholarship.",
+      },
+      { type: "heading", text: "Question three: where is your gap?" },
+      {
+        type: "paragraph",
+        text: "A defensible gap is specific: a setting not yet tested, a variable left thin, a method nobody applied to this question. The matrix makes it visible — it is the column everyone left shallow, the context absent from the rows. That is a contribution you can say in one sentence at your proposal defence.",
+      },
+      {
+        type: "quote",
+        text: "The committee is not asking whether a tool wrote your review. It is asking whether you can defend every row of it.",
+      },
+      { type: "heading", text: "How to build it without losing a year" },
+      {
+        type: "paragraph",
+        text: "Take the ten articles you know best and fill their rows first — by hand if you like, so you learn the columns. Then let tooling carry the tabulating: Kadi Research Studio drafts a full row from a PDF in minutes, flags every low-confidence cell, and keeps the synthesis traceable to rows you actually reviewed. Your department's guideline becomes the word budgets your drafts are audited against. The reading stays yours; the Excel labour does not.",
+      },
+    ],
+  },
 ];
 
 /** Reading time from word count, at a calm 200 wpm. */

@@ -45,6 +45,18 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
   },
+  /**
+   * Search-console ownership verification, served only when configured
+   * (`GOOGLE_SITE_VERIFICATION` is the content value from the Search Console
+   * "HTML tag" method; Bing's equivalent is optional). Keeps the verification
+   * tag out of local and preview builds where it is meaningless.
+   */
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+    other: process.env.BING_SITE_VERIFICATION?.trim()
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION.trim() }
+      : undefined,
+  },
   icons: {
     icon: "/icon.svg",
     apple: "/icons/apple-touch-icon.png",

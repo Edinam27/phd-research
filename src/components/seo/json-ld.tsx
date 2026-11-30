@@ -23,6 +23,13 @@ export function OrganizationJsonLd() {
     url: SITE_URL,
     slogan: "Literature reviews, defended.",
     description: SITE_DESCRIPTION,
+    // Geo-relevance: tells search and AI engines where the entity operates.
+    areaServed: { "@type": "Country", name: "Ghana" },
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: "GH",
+      addressLocality: "Accra",
+    },
     sameAs: [],
   };
   return (
@@ -49,6 +56,27 @@ export function WebSiteJsonLd() {
       target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/blog?q={search_term_string}` },
       "query-input": "required name=search_term_string",
     },
+  };
+  return (
+    <script
+      type="application/ld+json"
+      // eslint-disable-next-line react/no-danger
+      dangerouslySetInnerHTML={{ __html: toJsonLd(data) }}
+    />
+  );
+}
+
+/** BreadcrumbList schema — for hub-and-spoke structures like /ghana/[institution]. */
+export function BreadcrumbJsonLd({ items }: { items: { name: string; path: string }[] }) {
+  const data: JsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: `${SITE_URL}${item.path}`,
+    })),
   };
   return (
     <script

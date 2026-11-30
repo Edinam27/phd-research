@@ -92,6 +92,30 @@ export const FAQS: Faq[] = [
     answer:
       "Kadi runs on a configurable chain of models through OpenRouter by default, with a fallback chain for reliability. Grounded research questions use a search-capable model, while extraction, drafting and synthesis use a fast reasoning model.",
   },
+  {
+    group: "Kadi in Ghana",
+    question: "Is Kadi Research Studio available in Ghana?",
+    answer:
+      "Yes. Kadi is built in Ghana for Ghanaian universities and their doctoral researchers. It runs in your browser on any internet connection, payments are processed in cedis through Paystack — including mobile money — and support is available by email and WhatsApp.",
+  },
+  {
+    group: "Kadi in Ghana",
+    question: "Can I pay with mobile money in cedis?",
+    answer:
+      "Yes. Checkouts are processed by Paystack's Ghana checkout, which supports MTN MoMo, Telecel Cash and cards. You buy a prepaid token pack when you need one; tokens never expire and there is no recurring charge to cancel.",
+  },
+  {
+    group: "Kadi in Ghana",
+    question: "Which Ghanaian universities does Kadi support?",
+    answer:
+      "Kadi is designed around the thesis journey at Ghanaian universities — University of Ghana, KNUST, University of Cape Coast, UDS, GIMPA, UENR, UHAS and Ashesi among them. The workflow is the same everywhere: your taxonomy, your department's guideline, and an evidence matrix you can defend row by row.",
+  },
+  {
+    group: "Kadi in Ghana",
+    question: "Does Kadi work on Ghana's internet connections?",
+    answer:
+      "Yes. Kadi is a web application that runs on any stable connection, and PDFs are read inside your browser before any text is sent to the server — a 6 MB paper becomes roughly 100 KB of text. The binary never leaves your machine, which keeps the connection light.",
+  },
 ];
 
-export const FAQ_GROUPS = ["Getting started", "Evidence matrix", "Writing & drafting", "Collaboration", "Pricing & tokens", "Privacy & data"] as const;
+export const FAQ_GROUPS = ["Getting started", "Evidence matrix", "Writing & drafting", "Collaboration", "Pricing & tokens", "Privacy & data", "Kadi in Ghana"] as const;

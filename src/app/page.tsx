@@ -424,6 +424,46 @@ export default async function HomePage() {
         </section>
       ) : null}
 
+      {/* Ghana band — geo-targeted internal link hub */}
+      <section className="border-y border-line bg-paper-2/40">
+        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
+          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+            <div>
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
+                Kadi in Ghana
+              </p>
+              <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.4rem]">
+                Built in Ghana, for the Ghanaian doctorate
+              </h2>
+              <p className="mt-5 text-[15.5px] leading-relaxed text-ink-2">
+                Pay in cedis with mobile money. Start with 100,000 free tokens. Review to your
+                department&apos;s taxonomy, draft to your guideline, and defend every row at the
+                viva.
+              </p>
+              <Link
+                href="/ghana"
+                className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-accent-2"
+              >
+                Research tools in Ghana <ArrowRight className="size-3.5" />
+              </Link>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {["University of Ghana", "KNUST", "UCC", "UDS", "GIMPA", "UHAS"].map((name) => (
+                <div key={name} className="rounded-xl border border-line bg-card px-5 py-4 text-[13.5px] font-medium text-ink-2">
+                  {name}
+                </div>
+              ))}
+              <Link
+                href="/ghana"
+                className="rounded-xl border border-accent/40 bg-accent-soft px-5 py-4 text-[13.5px] font-semibold text-accent-ink transition-colors hover:border-accent sm:col-span-2"
+              >
+                + UENR, Ashesi, and how each fits — see the Ghana hub
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Closing band */}
       <section className="bg-ink text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-5 py-16 sm:px-8">

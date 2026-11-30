@@ -10,11 +10,12 @@ import { FAQ_GROUPS, FAQS } from "@/lib/faq";
 export const metadata: Metadata = {
   title: "FAQ — questions about the evidence matrix, drafting and pricing",
   description:
-    "Answers to common questions about Kadi Research Studio: the eleven-column evidence matrix, how PDFs are handled, drafting to your journal's guideline, supervisor collaboration, and prepaid token pricing.",
+    "Answers to common questions about Kadi Research Studio: the eleven-column evidence matrix, how PDFs are handled, drafting to your journal's guideline, supervisor collaboration, prepaid token pricing, and using Kadi in Ghana — cedis, mobile money and campus-by-campus.",
   alternates: { canonical: "/faq" },
   openGraph: {
     title: "Kadi Research Studio — frequently asked questions",
-    description: "Everything about the evidence matrix, drafting, collaboration and pricing.",
+    description:
+      "Everything about the evidence matrix, drafting, collaboration, pricing — and using Kadi in Ghana.",
     url: "/faq",
   },
 };

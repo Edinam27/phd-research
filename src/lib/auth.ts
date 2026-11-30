@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 
 import { db } from "@/db";
 import { sessions, users, type User } from "@/db/schema";
+import { PRODUCTION_ORIGIN } from "@/lib/domain";
 
 export const SESSION_COOKIE = "phd_studio_session";
 const SESSION_TTL_DAYS = 30;
@@ -19,7 +20,9 @@ const SESSION_TTL_DAYS = 30;
  * `APP_URL` — the default on Vercel, where the deployment URL is only known at
  * request time — the origin is derived from the incoming request instead of
  * falling back to localhost. That fallback is what sent the OAuth callback to
- * `http://localhost:3111` in production, where Google then refused it.
+ * `http://localhost:3111` in production, where Google then refused it. The
+ * last-resort fallback is the purchased production domain, never a vercel.app
+ * host: Google's authorized redirect URI is registered for kadiresearch.com.
  */
 export function appOrigin(request?: Request): string {
   const configured = process.env.APP_URL?.trim();
@@ -40,7 +43,7 @@ export function appOrigin(request?: Request): string {
     }
   }
 
-  return "https://phd-research-pi.vercel.app";
+  return PRODUCTION_ORIGIN;
 }
 
 /**

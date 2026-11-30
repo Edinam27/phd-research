@@ -43,12 +43,29 @@ export function DashboardClient({
   user,
   openNew,
   openWelcome = false,
+  openNewKey = null,
 }: {
   user: { name: string; academicRole: string | null };
   openNew: boolean;
   openWelcome?: boolean;
+  /** Changes on every "new notebook" click, so the modal re-opens each time. */
+  openNewKey?: string | null;
 }) {
   const router = useRouter();
+
+  /**
+   * The modal opens from three places: the URL (`?new=1`, used by the sidebar's
+   * + and by a shared link), the header button, and the empty state. Each of
+   * those needs the same job done on a later click — open the dialog, and drop
+   * `new` from the URL — so it lives in one callback rather than being repeated
+   * at every call site.
+   */
+  const openCreate = useCallback(() => {
+    setCreateMode("blank");
+    setFormError(null);
+    setCreating(true);
+  }, []);
+
   const [notebooks, setNotebooks] = useState<NotebookSummary[] | null>(null);
   const [usage, setUsage] = useState<UsageResponse | null>(null);
   const [balance, setBalance] = useState<number | null>(null);
@@ -58,6 +75,25 @@ export function DashboardClient({
   const [welcome, setWelcome] = useState(openWelcome);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+
+  // `openNew` is only the modal's initial value. This effect carries a later
+  // click on the sidebar's + — or a pasted ?new=1 link — into the same state.
+  useEffect(() => {
+    if (openNew) openCreate();
+  }, [openNew, openNewKey, openCreate]);
+
+  // Once the dialog has opened from the URL, drop `new` and `newAt` so a
+  // refresh does not open it again and the sidebar's next click is a fresh
+  // navigation. Replaced through the router rather than history.replaceState,
+  // which Next.js would otherwise undo on the following render.
+  useEffect(() => {
+    if (!openNew || !creating) return;
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("new")) return;
+    url.searchParams.delete("new");
+    url.searchParams.delete("newAt");
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
+  }, [openNew, creating, router]);
 
   const load = useCallback(async () => {
     try {
@@ -119,7 +155,7 @@ export function DashboardClient({
         title={`Good to see you, ${user.name.split(" ")[0]}.`}
         subtitle="Each notebook is one study — its own evidence matrix, its own drafts, its own spend. Nothing is shared between them unless you invite a collaborator."
         actions={
-          <Button variant="primary" onClick={() => setCreating(true)}>
+          <Button variant="primary" onClick={() => openCreate()}>
             <Plus className="size-3.5" />
             New notebook
           </Button>
@@ -162,7 +198,7 @@ export function DashboardClient({
             hasNotebook={totals.notebooks > 0}
             hasArticle={totals.articles > 0}
             hasDraft={totals.drafts > 0}
-            onNew={() => setCreating(true)}
+            onNew={() => openCreate()}
           />
         ) : null}
 
@@ -186,7 +222,7 @@ export function DashboardClient({
               title="No notebooks yet"
               description="Create your first notebook and the app will set up an evidence matrix in your taxonomy layout, plus a manuscript outline built from your publication guideline."
               action={
-                <Button variant="primary" onClick={() => setCreating(true)}>
+                <Button variant="primary" onClick={() => openCreate()}>
                   <Plus className="size-3.5" />
                   Create a notebook
                 </Button>

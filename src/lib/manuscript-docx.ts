@@ -4,88 +4,411 @@ import {
   Document,
   Footer,
   HeadingLevel,
+  LeaderType,
   PageNumber,
   Packer,
   Paragraph,
+  Table,
+  TableCell,
+  TableLayoutType,
+  TableRow,
+  TabStopType,
   TextRun,
+  WidthType,
 } from "docx";
 
 import type { Manuscript, ManuscriptSection, Notebook } from "@/db/schema";
 import { FULL_MANUSCRIPT } from "@/lib/guideline";
-import { countWords } from "@/lib/utils";
+import { parseSectionBlocks, plainTypography, type Block } from "@/lib/document-blocks";
 
 const INK = "111827";
 const MUTED = "6B7280";
 const RULE = "D1D5DB";
+const ACCENT = "2F4FD8";
+const ACCENT_INK = "1E3494";
+const ACCENT_SOFT = "E9EDFF";
+const PANEL = "F5F4EF";
 
-/** 12pt Times New Roman at 1.5 line spacing — the usual thesis house style. */
+/** 12pt Times New Roman, 1.5 line spacing, justified — the usual thesis house style. */
 const BODY = { font: "Times New Roman", size: 24, color: INK };
 
-/** Each stored line becomes a paragraph; `- ` lines become bullets. */
-function contentParagraphs(content: string): Paragraph[] {
-  const lines = content
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0);
+const CONTENT_WIDTH = 9360; // A4 minus 1440-twip margins on each side, in twips.
 
-  if (lines.length === 0) {
-    return [new Paragraph({ children: [new TextRun({ text: "Not yet written.", italics: true, color: MUTED })] })];
-  }
-
-  return lines.map((line) => {
-    const bullet = line.match(/^[-*\u2022]\s+(.*)$/);
-    if (bullet) return new Paragraph({ text: bullet[1], bullet: { level: 0 } });
-    return new Paragraph({ text: line });
-  });
-}
-
-function muted(text: string, options: { size?: number; italics?: boolean } = {}): TextRun {
-  return new TextRun({ text, size: options.size ?? 20, italics: options.italics ?? false, color: MUTED });
-}
+export type ManuscriptDocumentOptions = {
+  /** Include the editing apparatus: contents, budgets, checklist state, appendix. */
+  includeApparatus?: boolean;
+  /** Swap typographic punctuation for its plain equivalent. */
+  plainText?: boolean;
+};
 
 export type ManuscriptDocumentInput = {
   manuscript: Manuscript;
   notebook: Pick<Notebook, "title" | "researchArea">;
   sections: ManuscriptSection[];
   words: number;
+  options?: ManuscriptDocumentOptions;
 };
 
+function muted(text: string, options: { size?: number; italics?: boolean; color?: string } = {}): TextRun {
+  return new TextRun({
+    text,
+    size: options.size ?? 20,
+    italics: options.italics ?? false,
+    color: options.color ?? MUTED,
+  });
+}
+
+/** The rule a heading or panel sits under. */
+function rule(color = RULE, size = 6): { style: (typeof BorderStyle)[keyof typeof BorderStyle]; size: number; color: string; space: number } {
+  return { style: BorderStyle.SINGLE, size, color, space: 4 };
+}
+
+/** One line of body prose, with an optional run-in label ("Purpose: ..."). */
+function proseParagraph(text: string): Paragraph {
+  const labelled = text.match(/^([A-Z][A-Za-z /]{2,28}):\s+(.+)$/);
+  if (labelled) {
+    return new Paragraph({
+      children: [new TextRun({ text: `${labelled[1]}: `, bold: true, ...BODY }), new TextRun({ text: labelled[2], ...BODY })],
+    });
+  }
+  return new Paragraph({ text });
+}
+
+function bulletParagraph(text: string, level: 0 | 1): Paragraph {
+  return new Paragraph({
+    text,
+    bullet: { level },
+    spacing: { after: 60 },
+  });
+}
+
+/** The footer: title on the left, live "Page X of Y" fields on the right. */
+function footerParagraph(manuscriptTitle: string): Paragraph {
+  return new Paragraph({
+    tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_WIDTH, leader: LeaderType.NONE }],
+    border: { top: { style: BorderStyle.SINGLE, size: 4, color: RULE, space: 6 } },
+    children: [
+      muted(`${manuscriptTitle} · `, { size: 18 }),
+      new TextRun({ children: ["Page ", PageNumber.CURRENT], size: 18, color: MUTED }),
+      new TextRun({ text: " of ", size: 18, color: MUTED }),
+      new TextRun({ children: [PageNumber.TOTAL_PAGES], size: 18, color: MUTED }),
+    ],
+  });
+}
+
+function tableCell(text: string, options: { header?: boolean; width: number }): TableCell {
+  return new TableCell({
+    width: { size: options.width, type: WidthType.DXA },
+    shading: options.header ? { fill: PANEL } : undefined,
+    margins: { top: 80, bottom: 80, left: 120, right: 120 },
+    children: [
+      new Paragraph({
+        spacing: { line: 276, after: 0 },
+        children: [
+          new TextRun({
+            text,
+            font: "Times New Roman",
+            size: 20,
+            bold: options.header ?? false,
+            color: INK,
+          }),
+        ],
+      }),
+    ],
+  });
+}
+
+/** A real Word table, so the author can edit cells rather than retype a block. */
+function blockTable(block: Extract<Block, { kind: "table" }>): Table {
+  const columns = Math.max(block.header.length, ...block.rows.map((row) => row.length), 1);
+  const width = Math.floor(CONTENT_WIDTH / columns);
+  const borders = {
+    top: rule(),
+    bottom: rule(),
+    left: rule(),
+    right: rule(),
+    insideHorizontal: rule("E4E1D8", 4),
+    insideVertical: rule("E4E1D8", 4),
+  };
+
+  return new Table({
+    width: { size: CONTENT_WIDTH, type: WidthType.DXA },
+    columnWidths: Array.from({ length: columns }, () => width),
+    layout: TableLayoutType.FIXED,
+    borders,
+    rows: [
+      new TableRow({
+        tableHeader: true,
+        children: Array.from({ length: columns }, (_, index) =>
+          tableCell(block.header[index] ?? "", { header: true, width }),
+        ),
+      }),
+      ...block.rows.map(
+        (row) =>
+          new TableRow({
+            children: Array.from({ length: columns }, (_, index) =>
+              tableCell(row[index] ?? "", { width }),
+            ),
+          }),
+      ),
+    ],
+  });
+}
+
 /**
- * The whole manuscript as a submission-ready Word document: title, the facts a
- * supervisor looks for first, then every section as a real Heading 1 so Word's
- * navigation pane and any "insert table of contents" both work.
+ * A quiet panel for the template's "INSERT TABLE n HERE ABOUT ..." callouts.
+ * It marks where a table belongs without pretending to be the table.
+ */
+function placeholderPanel(text: string, label: string): Paragraph {
+  return new Paragraph({
+    keepNext: true,
+    spacing: { before: 200, after: 200 },
+    border: {
+      top: rule("C7C2B4", 4),
+      bottom: rule("C7C2B4", 4),
+      left: { style: BorderStyle.SINGLE, size: 18, color: ACCENT, space: 8 },
+      right: rule("C7C2B4", 4),
+    },
+    indent: { left: 200 },
+    children: [
+      new TextRun({ text: label, bold: true, size: 20, color: ACCENT_INK }),
+      new TextRun({ text: `  ${text.replace(/^insert\s+table\s+\S+\s+here\s*/i, "").trim()}`, size: 20, italics: true, color: MUTED }),
+    ],
+  });
+}
+
+/** Renders one parsed block as Word paragraphs. */
+function blockParagraphs(block: Block): (Paragraph | Table)[] {
+  switch (block.kind) {
+    case "subheading":
+      return [
+        new Paragraph({
+          keepNext: true,
+          spacing: { before: 240, after: 80 },
+          children: [new TextRun({ text: block.text, bold: true, font: "Times New Roman", size: 24, color: ACCENT_INK })],
+        }),
+      ];
+    case "label":
+      return [
+        new Paragraph({
+          keepNext: true,
+          spacing: { before: 200, after: 60 },
+          children: [new TextRun({ text: block.text, bold: true, font: "Times New Roman", size: 24, color: INK })],
+        }),
+      ];
+    case "bullet":
+      return [bulletParagraph(block.text, block.level)];
+    case "numbered":
+      return [new Paragraph({ text: block.text, indent: { left: 360, hanging: 360 } })];
+    case "tablePlaceholder":
+      return [placeholderPanel(block.text, block.label)];
+    case "table":
+      return [blockTable(block)];
+    case "rule":
+      return [
+        new Paragraph({
+          spacing: { before: 120, after: 120 },
+          border: { bottom: rule() },
+          children: [muted("")],
+        }),
+      ];
+    default:
+      return [proseParagraph(block.text)];
+  }
+}
+
+/** The italic placeholder shown where a section has not been written yet. */
+function notWritten(): Paragraph {
+  return new Paragraph({
+    children: [new TextRun({ text: "Not yet written.", italics: true, color: MUTED, font: BODY.font, size: BODY.size })],
+  });
+}
+
+/** Section prose as Word paragraphs, parsed into headings, lists and tables. */
+function sectionParagraphs(content: string): (Paragraph | Table)[] {
+  const blocks = parseSectionBlocks(content);
+  if (blocks.length === 0) return [notWritten()];
+  return blocks.flatMap(blockParagraphs);
+}
+
+/** A body paragraph or table, or an empty marker when the section is blank. */
+function sectionBody(content: string): (Paragraph | Table)[] {
+  if (!content.trim()) return [notWritten()];
+  return sectionParagraphs(content);
+}
+
+function wordBudget(section: ManuscriptSection): string {
+  const words = section.content.trim() ? section.content.trim().split(/\s+/).length : 0;
+  const budget = section.wordMax > 0 ? `${section.wordMin}-${section.wordMax}` : "open";
+  return `${words} of ${budget} words`;
+}
+
+function checklistSummary(section: ManuscriptSection): { done: number; total: number } {
+  const state = section.checklistState ?? {};
+  const total = Object.keys(state).length;
+  const done = Object.values(state).filter(Boolean).length;
+  return { done, total };
+}
+
+export type ManuscriptOutlineEntry = { heading: string; words: number; budget: string };
+
+/** The outline list, shared with the print view and the on-screen preview. */
+export function manuscriptOutline(
+  sections: ManuscriptSection[],
+): ManuscriptOutlineEntry[] {
+  return sections.map((section) => {
+    const words = section.content.trim() ? section.content.trim().split(/\s+/).length : 0;
+    const budget = section.wordMax > 0 ? `${section.wordMin}-${section.wordMax}` : "open";
+    return { heading: section.heading, words, budget };
+  });
+}
+
+/**
+ * The manuscript as an editable Word document: title page facts, a contents
+ * list, then every section on real Heading 1/2 styles so Word's navigation
+ * pane, "insert table of contents" and any journal template all work on it.
  */
 export async function buildManuscriptDocx(input: ManuscriptDocumentInput): Promise<Buffer> {
   const { manuscript, notebook, sections, words } = input;
+  const options = input.options ?? {};
+  const apparatus = options.includeApparatus ?? true;
+  const clean = (text: string): string => (options.plainText ? plainTypography(text) : text);
 
   const facts = [
     `${manuscript.kind} template · ${manuscript.studyType} study · ${manuscript.researchType} research`,
     notebook.researchArea ? `Research area: ${notebook.researchArea}` : null,
     manuscript.targetJournal ? `Target journal: ${manuscript.targetJournal}` : null,
     `Status: ${manuscript.status} · ${words} words (guideline target ${FULL_MANUSCRIPT.wordMin}-${FULL_MANUSCRIPT.wordMax})`,
-    `Exported ${new Date().toISOString().slice(0, 10)}`,
   ].filter((line): line is string => Boolean(line));
 
-  const children: Paragraph[] = [
-    new Paragraph({ text: manuscript.title, heading: HeadingLevel.TITLE }),
+  const children: (Paragraph | Table)[] = [
+    new Paragraph({ text: clean(manuscript.title), heading: HeadingLevel.TITLE }),
     ...facts.map((line) => new Paragraph({ children: [muted(line)], spacing: { after: 40 } })),
   ];
 
+  if (manuscript.abstract?.trim()) {
+    children.push(
+      new Paragraph({
+        spacing: { before: 240, after: 80 },
+        children: [muted("ABSTRACT", { size: 18, color: MUTED })],
+      }),
+      ...sectionParagraphs(manuscript.abstract),
+    );
+  }
+
+  if (manuscript.keywords?.length) {
+    children.push(
+      new Paragraph({
+        spacing: { before: 120, after: 200 },
+        children: [
+          new TextRun({ text: "Keywords: ", bold: true, ...BODY, size: 22 }),
+          new TextRun({ text: manuscript.keywords.join("; "), ...BODY, size: 22 }),
+        ],
+      }),
+    );
+  }
+
+  if (apparatus) {
+    children.push(
+      new Paragraph({
+        spacing: { before: 320, after: 120 },
+        border: { bottom: rule() },
+        children: [muted("CONTENTS", { size: 18, color: MUTED })],
+      }),
+      ...manuscriptOutline(sections).map(
+        (entry) =>
+          new Paragraph({
+            spacing: { after: 30 },
+            tabStops: [{ type: TabStopType.RIGHT, position: CONTENT_WIDTH, leader: LeaderType.DOT }],
+            children: [
+              new TextRun({ text: entry.heading, size: 20, color: INK }),
+              new TextRun({ text: `\t${entry.words} / ${entry.budget}`, size: 18, color: MUTED }),
+            ],
+          }),
+      ),
+    );
+  }
+
   for (const section of sections) {
-    const sectionWords = countWords(section.content);
-    const budget =
-      section.wordMax > 0
-        ? `${sectionWords} of ${section.wordMin}-${section.wordMax} words · ${section.status}`
-        : `${sectionWords} words · ${section.status}`;
+    const checklist = checklistSummary(section);
+    const meta = apparatus
+      ? `${wordBudget(section)} · ${section.status}${checklist.total > 0 ? ` · checklist ${checklist.done}/${checklist.total}` : ""}`
+      : "";
 
     children.push(
       new Paragraph({
-        text: section.heading,
+        text: clean(section.heading),
         heading: HeadingLevel.HEADING_1,
-        spacing: { before: 320, after: 60 },
+        spacing: { before: 360, after: 60 },
+        pageBreakBefore: false,
       }),
-      new Paragraph({ children: [muted(budget, { size: 18, italics: true })], spacing: { after: 160 } }),
-      ...contentParagraphs(section.content),
+    );
+
+    if (meta) {
+      children.push(
+        new Paragraph({ children: [muted(meta, { size: 18, italics: true })], spacing: { after: 160 } }),
+      );
+    }
+
+    children.push(...sectionBody(section.content));
+  }
+
+  if (apparatus) {
+    const rows: TableRow[] = [
+      new TableRow({
+        tableHeader: true,
+        children: [
+          tableCell("Section", { header: true, width: 4680 }),
+          tableCell("Status", { header: true, width: 1560 }),
+          tableCell("Words", { header: true, width: 1560 }),
+          tableCell("Guideline budget", { header: true, width: 1560 }),
+        ],
+      }),
+    ];
+    for (const section of sections) {
+      const sectionWords = section.content.trim() ? section.content.trim().split(/\s+/).length : 0;
+      const budget = section.wordMax > 0 ? `${section.wordMin}-${section.wordMax}` : "open";
+      rows.push(
+        new TableRow({
+          children: [
+            tableCell(section.heading, { width: 4680 }),
+            tableCell(section.status, { width: 1560 }),
+            tableCell(String(sectionWords), { width: 1560 }),
+            tableCell(budget, { width: 1560 }),
+          ],
+        }),
+      );
+    }
+
+    children.push(
+      new Paragraph({
+        text: "Section budgets",
+        heading: HeadingLevel.HEADING_1,
+        spacing: { before: 400, after: 60 },
+      }),
+      new Paragraph({
+        children: [
+          muted(
+            "What the publication guideline asks of each section, and where this draft stands. Update the status as each section is finished.",
+            { size: 18, italics: true },
+          ),
+        ],
+        spacing: { after: 160 },
+      }),
+      new Table({
+        width: { size: CONTENT_WIDTH, type: WidthType.DXA },
+        columnWidths: [4680, 1560, 1560, 1560],
+        layout: TableLayoutType.FIXED,
+        borders: {
+          top: rule(),
+          bottom: rule(),
+          left: rule(),
+          right: rule(),
+          insideHorizontal: rule("E4E1D8", 4),
+          insideVertical: rule("E4E1D8", 4),
+        },
+        rows,
+      }),
     );
   }
 
@@ -95,7 +418,9 @@ export async function buildManuscriptDocx(input: ManuscriptDocumentInput): Promi
       spacing: { before: 400 },
       children: [
         muted(
-          `Generated by Kadi Research Studio from the notebook "${notebook.title}". Every AI-drafted paragraph must be verified against its source before submission.`,
+          `Generated by Kadi Research Studio from the notebook "${notebook.title}" on ${new Date()
+            .toISOString()
+            .slice(0, 10)}. Every AI-drafted paragraph must be verified against its source before submission.`,
           { size: 18, italics: true },
         ),
       ],
@@ -110,15 +435,19 @@ export async function buildManuscriptDocx(input: ManuscriptDocumentInput): Promi
       default: {
         document: {
           run: BODY,
-          paragraph: { spacing: { line: 360, after: 160 } },
+          paragraph: { spacing: { line: 360, after: 160 }, alignment: AlignmentType.BOTH },
         },
         title: {
-          run: { ...BODY, size: 36, bold: true },
-          paragraph: { spacing: { after: 160 } },
+          run: { ...BODY, size: 36, bold: true, color: INK },
+          paragraph: { spacing: { after: 200 }, alignment: AlignmentType.LEFT },
         },
         heading1: {
-          run: { ...BODY, size: 28, bold: true },
-          paragraph: { keepNext: true },
+          run: { ...BODY, size: 28, bold: true, color: ACCENT_INK },
+          paragraph: { keepNext: true, spacing: { before: 360, after: 100 } },
+        },
+        heading2: {
+          run: { ...BODY, size: 24, bold: true, color: INK },
+          paragraph: { keepNext: true, spacing: { before: 240, after: 80 } },
         },
       },
     },
@@ -128,17 +457,7 @@ export async function buildManuscriptDocx(input: ManuscriptDocumentInput): Promi
           page: { margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 } },
         },
         footers: {
-          default: new Footer({
-            children: [
-              new Paragraph({
-                alignment: AlignmentType.CENTER,
-                children: [
-                  muted(`${manuscript.title} — `, { size: 18 }),
-                  new TextRun({ children: [PageNumber.CURRENT], size: 18, color: MUTED }),
-                ],
-              }),
-            ],
-          }),
+          default: new Footer({ children: [footerParagraph(manuscript.title)] }),
         },
         children,
       },

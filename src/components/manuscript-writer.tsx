@@ -2,7 +2,19 @@
 
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Download, Save, Settings, ShieldCheck, Sparkles, X } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Download,
+  FileText,
+  Printer,
+  Save,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
 
 import { Modal } from "@/components/modal";
 import { PageBody, PageHeader } from "@/components/page-header";
@@ -378,15 +390,7 @@ export function ManuscriptWriter() {
                 {progress.complete}/{progress.total} sections · {progress.words} words
               </p>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              title="Download the manuscript as a Word document"
-              onClick={() => downloadFile(`/api/manuscripts/${manuscriptId}/export?format=docx`)}
-            >
-              <Download className="size-3.5" />
-              Word
-            </Button>
+            <ExportMenu manuscriptId={manuscriptId} title={manuscript.title} />
             <Button size="sm" onClick={() => setSettingsOpen(true)} disabled={!canEdit}>
               <Settings className="size-3.5" />
               Settings
@@ -950,5 +954,123 @@ function SettingsForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Export                                                              */
+/* ------------------------------------------------------------------ */
+
+type ExportChoice = {
+  key: string;
+  label: string;
+  hint: string;
+  icon: typeof Download;
+  /** Opens in a new tab instead of downloading. */
+  newTab?: boolean;
+};
+
+const EXPORT_CHOICES: ExportChoice[] = [
+  {
+    key: "docx",
+    label: "Word — with notes",
+    hint: "Heading styles, real tables, contents and a section-budget appendix. The one to keep editing.",
+    icon: FileText,
+  },
+  {
+    key: "clean",
+    label: "Word — clean copy",
+    hint: "Just the manuscript: no contents, no budgets, no notes. Ready for a supervisor or a journal template.",
+    icon: FileText,
+  },
+  {
+    key: "print",
+    label: "PDF / print view",
+    hint: "Typeset A4 pages in the browser. Choose “Save as PDF” in the print dialog.",
+    icon: Printer,
+    newTab: true,
+  },
+];
+
+/**
+ * The Word download and the PDF both come from the same export endpoint, so the
+ * choice is a menu rather than two buttons fighting for the header.
+ */
+function ExportMenu({ manuscriptId, title }: { manuscriptId: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: MouseEvent) => {
+      if (ref.current && !ref.current.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  const choose = (choice: ExportChoice) => {
+    setOpen(false);
+    const url = `/api/manuscripts/${manuscriptId}/export?format=${choice.key}`;
+    if (choice.newTab) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    downloadFile(url);
+  };
+
+  return (
+    <div className="relative" ref={ref}>
+      <Button
+        variant="ghost"
+        size="sm"
+        title="Export this manuscript"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <Download className="size-3.5" />
+        Export
+        <ChevronDown className="size-3.5 opacity-60" />
+      </Button>
+
+      {open ? (
+        <div
+          role="menu"
+          aria-label="Export formats"
+          className="absolute right-0 z-40 mt-1.5 w-80 overflow-hidden rounded-md border border-line bg-card shadow-[0_8px_28px_rgba(16,19,25,0.14)]"
+        >
+          <div className="border-b border-line bg-paper-2 px-3 py-2">
+            <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">Export manuscript</p>
+            <p className="mt-0.5 truncate text-[12px] text-ink-2">{title}</p>
+          </div>
+          <ul className="p-1">
+            {EXPORT_CHOICES.map((choice) => (
+              <li key={choice.key}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => choose(choice)}
+                  className="flex w-full items-start gap-2.5 rounded-sm px-2.5 py-2 text-left transition-colors hover:bg-paper-2"
+                >
+                  <choice.icon className="mt-0.5 size-4 shrink-0 text-accent" />
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-medium text-ink">{choice.label}</span>
+                    <span className="mt-0.5 block text-[11.5px] leading-relaxed text-muted">{choice.hint}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
   );
 }

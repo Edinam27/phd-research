@@ -13,6 +13,7 @@ type Health = {
     freeProvider?: string | null;
     researchModel: string;
     reasoningModel: string;
+    manuscriptModel?: string;
     issue: string | null;
   };
 };
@@ -64,6 +65,14 @@ export function SetupStatus() {
               : (health.ai.issue ?? "Model provider not configured.")}
           </span>
         </li>
+        {health.ai.ok && health.ai.manuscriptModel ? (
+          <li className="flex items-start gap-2">
+            <CircleCheck className="mt-0.5 size-3.5 shrink-0 text-good" />
+            <span className="text-ink-2">
+              Manuscript drafts written by <span className="font-mono text-[11.5px]">{health.ai.manuscriptModel}</span>
+            </span>
+          </li>
+        ) : null}
       </ul>
       {ready ? null : (
         <p className="mt-2 border-t border-line pt-2 text-[12px] leading-relaxed text-muted">

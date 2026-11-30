@@ -55,7 +55,9 @@ export async function POST(request: Request, { params }: Params) {
 
     const stream = streamCompletion(
       {
-        tier: "reasoning",
+        // Manuscript writing is pinned to one model (MANUSCRIPT_MODEL) so every
+        // section of a paper is written by the same voice.
+        tier: "manuscript",
         temperature: mode === "refine" ? 0.25 : 0.45,
         maxTokens: Math.min(8000, Math.max(1400, template.wordMax * 3 || 2200)),
         messages: manuscriptSectionMessages({

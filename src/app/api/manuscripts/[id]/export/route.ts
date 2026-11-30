@@ -1,5 +1,6 @@
 import { fail, toErrorResponse } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
+import { blocksToProse, parseSectionBlocks } from "@/lib/document-blocks";
 import { loadManuscriptContext, loadSections, manuscriptWordCount } from "@/lib/manuscripts";
 import { FULL_MANUSCRIPT } from "@/lib/guideline";
 import { countWords } from "@/lib/utils";
@@ -58,13 +59,36 @@ export async function GET(request: Request, { params }: Params) {
       );
     }
 
-    if (format === "docx") {
+    if (format === "docx" || format === "clean") {
       const { buildManuscriptDocx } = await import("@/lib/manuscript-docx");
-      const buffer = await buildManuscriptDocx({ manuscript, notebook, sections, words });
+      const cleanCopy = format === "clean";
+      const buffer = await buildManuscriptDocx({
+        manuscript,
+        notebook,
+        sections,
+        words,
+        options: cleanCopy
+          ? { includeApparatus: false, plainText: true }
+          : { includeApparatus: true },
+      });
       return new Response(new Uint8Array(buffer), {
         headers: {
           "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "Content-Disposition": `attachment; filename="${slug(manuscript.title)}.docx"`,
+          "Content-Disposition": `attachment; filename="${slug(manuscript.title)}${cleanCopy ? "-clean" : ""}.docx"`,
+        },
+      });
+    }
+
+    // A4 print view. Opened in a tab, "Save as PDF" produces the PDF copy —
+    // a real typesetter is not bundled, and this keeps the typography in one
+    // place instead of two.
+    if (format === "print" || format === "pdf") {
+      const { buildManuscriptPrintHtml } = await import("@/lib/manuscript-print");
+      const html = buildManuscriptPrintHtml({ manuscript, notebook, sections, words });
+      return new Response(html, {
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          ...(format === "pdf" ? {} : { "Content-Disposition": `inline; filename="${slug(manuscript.title)}.html"` }),
         },
       });
     }
@@ -82,12 +106,17 @@ export async function GET(request: Request, { params }: Params) {
       .filter((line): line is string => line !== null)
       .join("\n");
 
+    // The markdown and text exports keep the author's plain-text structure —
+    // sub-headings, bullets, table callouts — rather than flattening it.
     const body = sections
       .map((section) => {
         const sectionWords = countWords(section.content);
         const budget =
           section.wordMax > 0 ? `${sectionWords}/${section.wordMin}-${section.wordMax} words` : `${sectionWords} words`;
-        return [`## ${section.heading}`, "", `*${budget} · ${section.status}*`, "", section.content.trim() || "*(not yet written)*", ""].join("\n");
+        const prose = section.content.trim()
+          ? blocksToProse(parseSectionBlocks(section.content))
+          : "*(not yet written)*";
+        return [`## ${section.heading}`, "", `*${budget} · ${section.status}*`, "", prose, ""].join("\n");
       })
       .join("\n");
 

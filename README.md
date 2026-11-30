@@ -39,12 +39,15 @@ Then fill in `.env.local`:
 | `OPENROUTER_API_KEY` | One key covers every model below |
 | `AI_PROVIDER` | `openrouter` (default), `perplexity`, or `openai` |
 | `AI_MODEL_RESEARCH` | Grounded tier — literature questions. Default `perplexity/sonar` |
-| `AI_MODEL_REASONING` | Extraction, taxonomy fill, drafting, synthesis. Default `google/gemini-2.5-flash` |
+| `MANUSCRIPT_MODEL` | The one model that writes every manuscript section. Default `google/gemini-3.1-flash-lite:batch` |
+| `AI_MODEL_REASONING` | Extraction, taxonomy fill, synthesis. Default `google/gemini-2.5-flash` |
 | `AI_MODEL_FAST` | Cheap repair/formatting work. Default `google/gemini-2.5-flash-lite` |
 | `AI_FALLBACK_MODELS` | Tried in order if a tier's models fail. Default `deepseek/deepseek-chat-v3.1` |
 | `ADMIN_EMAILS` | Optional, comma-separated. Those accounts see `/admin` — every user and every workspace, read-only. See §9 |
 
 Each model variable accepts a comma-separated list; the first model that answers is used, then the fallback list, before the call reports failure.
+
+`MANUSCRIPT_MODEL` is deliberately **not** a fallback chain. A paper must read as one voice, so every section draft in a manuscript goes to this one model; it never silently falls through to a different one mid-manuscript.
 
 ## 3. Create the schema and demo data
 
@@ -90,6 +93,7 @@ Everything is scoped to a **notebook** — one notebook per study, thesis stream
 - *Article reviewer* (`/review`) — a three-step guided flow: supply a PDF/DOCX or paste text → let the AI draft the 11-column taxonomy row and the appraisal scores → verify and save. Low-confidence columns are flagged so you know what to check. Every saved review becomes a row of the evidence matrix.
 - *Evidence matrix* (`/reviews`) — the TAXONOMY.xlsx layout: one row per article, 11 columns plus appraisal scores, verdict, status, and an AI-completeness meter. Sortable, searchable, bulk-deletable, exportable to `.xlsx` with the original headers.
 - *Proposals & articles* (`/manuscripts`) — create a proposal or article, and write it against the guideline. A manuscript picks the reviewed works it may cite, so drafts and citation checks only see that selection; leaving everything ticked uses the whole matrix. Each section shows its word budget and checklist; AI actions are *Draft*, *Continue*, *Tighten*, and *Audit* (the audit reports structure, word budget, and citation hygiene).
+- *Export* — the manuscript page exports three ways, all from the same endpoint: **Word with notes** (heading styles, real tables, a contents list and a section-budget appendix, so Word's navigation pane and "insert table of contents" work), **Word clean copy** (manuscript only — no contents, budgets or notes, ready for a supervisor or a journal template), and **PDF / print view** (typeset A4 pages in the browser; choose *Save as PDF*). Numbered sub-headings, bullet lists, the template's "INSERT TABLE n HERE ABOUT …" callouts and any table the model writes all survive into the document instead of flattening into one column of text.
 - *Research* (`/research`) — three tools: ask grounded literature questions and keep a research log; synthesise all reviewed articles into themes, consensus, contradictions, gaps, candidate questions and hypotheses; and a supervisor chat that streams answers grounded in the notebook's own material.
 - *Team* — invite collaborators by email as `viewer`, `editor`, or `owner`. Viewers get read-only UI; only owners can change membership.
 
@@ -103,7 +107,8 @@ Everything is scoped to a **notebook** — one notebook per study, thesis stream
 The default configuration is deliberately cheap-but-grounded:
 
 - **Research answers** run on `perplexity/sonar`, which performs its own web search and returns real citations — the cheapest way to get grounded literature answers. Step up to `sonar-pro` only when an answer genuinely needs deeper synthesis.
-- **Extraction, drafting, and synthesis** run on `gemini-2.5-flash` — strong instruction-following at a low per-token price. `deepseek-chat-v3.1` is a comparable-value alternative; Claude/GPT models cost more for a modest quality gain on these tasks.
+- **Manuscript sections** run on `gemini-3.1-flash-lite` — one pinned writer per manuscript, so voice and citation habits stay consistent from the introduction to the limitations. Set `MANUSCRIPT_MODEL` to move it; there is no mid-manuscript fallback.
+- **Extraction, taxonomy fill, and synthesis** run on `gemini-2.5-flash` — strong instruction-following at a low per-token price. `deepseek-chat-v3.1` is a comparable-value alternative; Claude/GPT models cost more for a modest quality gain on these tasks.
 - **Repair and formatting** run on `gemini-2.5-flash-lite`.
 - Every call is costed from a price table and written to the `ai_runs` ledger, so the **Cost & usage** page shows exactly what each feature spends. Set the model variables to your own trade-off at any time — no code changes.
 
@@ -142,7 +147,17 @@ A `users.is_admin` column sits outside that chain. It does not widen any write p
 
 Push to a Git remote, then import the repository on [Vercel](https://vercel.com/new). Set every variable from §2 in **Project → Settings → Environment Variables** — `.env.local` is not uploaded, so the app will start without a database or a key if you skip this.
 
-`APP_URL` matters here: set it to the deployment domain (e.g. `https://kadi.vercel.app`) so redirects and OpenRouter's referrer header point at the right host.
+`APP_URL` matters here: set it to the deployment domain (e.g. `https://kadi.vercel.app`) so redirects, the sitemap and OpenRouter's referrer header point at the right host. Left unset, the app derives the origin from the incoming request — which is what makes preview deployments and `localhost` work without per-environment configuration — so only set it when you want to pin the public address explicitly.
+
+### Google sign-in
+
+1. Google Cloud Console → **APIs & Services → Credentials → Create credentials → OAuth client ID** (type: *Web application*).
+2. Under **Authorized redirect URIs**, add exactly:
+   - `https://<your-deployment>.vercel.app/api/auth/google/callback`
+   - `http://localhost:3111/api/auth/google/callback` (for local development)
+3. Put the client ID and secret in `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`.
+
+The redirect URI is resolved per request from `APP_URL`, or from the request's own host when `APP_URL` is unset — so the value sent to Google always matches the deployment the user is on. If you add a custom domain, add its callback URI too; Google matches this string exactly, and a mismatch surfaces as `invalid_oauth_callback` or a failed token exchange.
 
 ### Making yourself an administrator
 

@@ -28,3 +28,6 @@ Gemini_Generated_Image_*.jpg
 section-backup.txt
 text/
 ui.md
+
+# Favicon source folder — canonical copies live in public/
+favicon_io/

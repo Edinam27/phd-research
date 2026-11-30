@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/site/logo";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -122,9 +123,7 @@ export function InstallPrompt({ className }: { className?: string }) {
         className,
       )}
     >
-      <div className="grid size-9 shrink-0 place-items-center rounded-md bg-accent font-serif text-[15px] font-semibold text-white">
-        K
-      </div>
+      <Logo size="lg" className="rounded-md" />
       <div className="min-w-0 flex-1">
         <p className="text-[13px] font-medium text-ink">Install Kadi Research Studio</p>
         <p className="text-[11.5px] text-ink-muted">Full screen, offline-ready, on your home screen.</p>

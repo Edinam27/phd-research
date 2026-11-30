@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-react";
 
 import { MarketingShell } from "@/components/site/marketing-shell";
+import { Logo } from "@/components/site/logo";
 import { BlogPostingJsonLd } from "@/components/seo/json-ld";
 import { BLOG_POSTS, getPost, getPosts, type Block } from "@/lib/blog";
 import { SITE_URL } from "@/lib/site";
@@ -129,9 +130,7 @@ export default async function BlogPostPage({ params }: Params) {
 
         {/* Author / trust line */}
         <div className="mt-12 flex items-center gap-3 rounded-xl border border-line bg-paper px-5 py-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-accent font-serif text-[15px] font-semibold text-white">
-            K
-          </span>
+          <Logo size="lg" />
           <div>
             <p className="text-[13.5px] font-medium text-ink">Kadi Research Studio</p>
             <p className="text-[12px] text-muted">

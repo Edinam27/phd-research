@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces, Inter } from "next/font/google";
 
 import "./globals.css";
 
@@ -58,8 +59,12 @@ export const metadata: Metadata = {
       : undefined,
   },
   icons: {
-    icon: "/icon.svg",
-    apple: "/icons/apple-touch-icon.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: "/apple-touch-icon.png",
   },
 };
 
@@ -69,9 +74,35 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * Premium type pairing.
+ *
+ * - Fraunces: a display serif with real editorial character ("old-style
+ *   press") for headlines and the wordmark — conveys the manuscript /
+ *   academic-press heritage the product is built on.
+ * - Inter: a neutral, highly legible UI sans for body and interface text.
+ *
+ * Both are self-hosted by next/font (no Google request at runtime), with
+ * `display: swap` and preloaded subsets. The CSS variables are consumed in
+ * globals.css as --font-serif / --font-sans so the whole app switches over.
+ */
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-serif-display",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-sans-body",
+});
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${inter.variable}`}>
       <head>
         <OrganizationJsonLd />
         <WebSiteJsonLd />

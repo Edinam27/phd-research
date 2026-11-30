@@ -15,3 +15,16 @@ next-env.d.ts
 .DS_Store
 npm-debug.log*
 .vercel
+
+# Claude Code local state (plans, worktrees, skills, settings)
+.claude/
+
+# Video renders, research PDFs and scratch material — outputs, not source
+brag-output-*
+kadi_research_*.mp4
+*.mp4
+1-s2.0-*.pdf
+Gemini_Generated_Image_*.jpg
+section-backup.txt
+text/
+ui.md

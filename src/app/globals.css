@@ -41,10 +41,10 @@
   --color-bad: #ad3227;
   --color-bad-soft: #fbe5e2;
 
-  --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
-    "Times New Roman", serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
+  --font-serif: var(--font-serif-display), "Iowan Old Style", "Palatino Linotype", Palatino,
+    "Book Antiqua", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 
   --radius-xs: 3px;
@@ -240,6 +240,53 @@
     linear-gradient(to right, color-mix(in oklab, var(--color-line) 60%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 60%, transparent) 1px, transparent 1px);
   background-size: 22px 22px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion — Premium personality.                                        */
+/* One signature easing (cubic-bezier(0.4, 0, 0.2, 1)) across every     */
+/* marketing animation; entrances 500-650ms; opacity+transform always   */
+/* together; ambient layer slow and quiet.                              */
+/* ------------------------------------------------------------------ */
+
+/* Ambient: the hero's manuscript grid drifts almost imperceptibly —
+   the "paper is alive" layer. Disabled for reduced motion. */
+@keyframes grid-drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 22px 44px;
+  }
+}
+.grid-drift {
+  animation: grid-drift 24s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-drift {
+    animation: none;
+  }
+}
+
+/* Hero wordmark glow — soft accent presence behind the product preview. */
+@keyframes halo-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.04);
+  }
+}
+.halo-breathe {
+  animation: halo-breathe 9s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .halo-breathe {
+    animation: none;
+  }
 }
 
 @keyframes pulse-line {

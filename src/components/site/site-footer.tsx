@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 
 import { PRIMARY_NAV } from "@/lib/site";
+import { Logo } from "@/components/site/logo";
 
 /**
  * Shared marketing footer. Mirrors the ink chrome of the header and the app
@@ -19,9 +20,7 @@ export function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="grid size-8 place-items-center rounded-sm bg-accent font-serif text-[15px] font-semibold text-white">
-                K
-              </span>
+              <Logo size="md" />
               <span className="font-serif text-[15px] font-semibold tracking-tight">Kadi Research Studio</span>
             </Link>
             <p className="mt-4 max-w-sm text-[13.5px] leading-relaxed text-ink-muted">

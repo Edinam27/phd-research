@@ -1,6 +1,7 @@
 "use client";
 
 import { LoginForm, SmokeyBackground } from "@/components/ui/login-form";
+import { Logo } from "@/components/site/logo";
 
 /**
  * Sign-in: an ink-and-smoke full-bleed panel with the glass LoginForm
@@ -13,9 +14,7 @@ export default function LoginPage() {
       <SmokeyBackground color="#2f4fd8" />
       <div className="relative z-10 flex w-full flex-col items-center justify-center">
         <div className="mb-4 flex items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-sm bg-accent font-serif text-sm font-semibold text-white">
-            K
-          </span>
+          <Logo size="md" />
           <span className="font-serif text-sm tracking-tight text-white">Kadi Research Studio</span>
         </div>
         <LoginForm />

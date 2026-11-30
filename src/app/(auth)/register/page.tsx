@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ArrowRight, Lock, User } from "lucide-react";
 
 import { SmokeyBackground } from "@/components/ui/login-form";
+import { Logo } from "@/components/site/logo";
 import { ApiError, getJson, postJson } from "@/lib/client";
 import { Alert, Button, Field, Input, Select } from "@/components/ui";
 
@@ -75,9 +76,7 @@ export default function RegisterPage() {
       <SmokeyBackground color="#2f4fd8" />
       <div className="relative z-10 flex w-full flex-col items-center justify-center">
         <div className="mb-4 flex items-center gap-2">
-          <span className="grid size-8 place-items-center rounded-sm bg-accent font-serif text-sm font-semibold text-white">
-            K
-          </span>
+          <Logo size="md" />
           <span className="font-serif text-sm tracking-tight text-white">Kadi Research Studio</span>
         </div>
         <div className="w-full max-w-sm space-y-6 rounded-2xl border border-white/15 bg-white/10 p-8 shadow-2xl backdrop-blur-xl">

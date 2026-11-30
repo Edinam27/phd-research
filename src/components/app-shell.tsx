@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
-  BookOpenCheck,
   Coins,
   LayoutDashboard,
   LogOut,
@@ -23,6 +22,7 @@ import { Badge, Button, Spinner } from "@/components/ui";
 import { MobileBottomNav } from "@/components/pwa/mobile-bottom-nav";
 import { TokenExhaustedModal } from "@/components/token-exhausted-modal";
 import { LowBalanceBanner } from "@/components/low-balance-banner";
+import { Logo } from "@/components/site/logo";
 
 export type ShellUser = {
   id: string;
@@ -95,9 +95,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
   const sidebar = (
     <div className="flex h-full flex-col bg-ink text-white">
       <div className="flex items-center gap-2.5 px-4 py-4">
-        <div className="grid size-8 shrink-0 place-items-center rounded-sm bg-accent font-serif text-[15px] font-semibold">
-          K
-        </div>
+        <Logo size="md" />
         <div className="min-w-0">
           <p className="truncate font-serif text-[15px] leading-tight tracking-tight">Kadi Research Studio</p>
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
@@ -243,7 +241,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
             <Menu className="size-4" />
           </Button>
           <span className="flex items-center gap-2 font-serif text-[15px] tracking-tight">
-            <BookOpenCheck className="size-4 text-accent" />
+            <Logo size="sm" />
             Kadi Research Studio
           </span>
           <Badge tone="accent" className="ml-auto">

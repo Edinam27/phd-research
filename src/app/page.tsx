@@ -25,6 +25,7 @@ import { CountUp } from "@/components/site/count-up";
 import { ProductPreview } from "@/components/site/product-preview";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
+import { HeroReveal, Reveal } from "@/components/site/reveal";
 import { SoftwareApplicationJsonLd } from "@/components/seo/json-ld";
 import { redirect } from "next/navigation";
 
@@ -141,54 +142,69 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section className="relative overflow-hidden border-b border-line">
-        <div className="grid-paper pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
-          <div>
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
+        {/* Ambient layer: the manuscript grid, slowly drifting */}
+        <div className="grid-paper grid-drift pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden />
+        {/* Ambient layer: a soft cobalt halo behind the preview card */}
+        <div
+          className="halo-breathe pointer-events-none absolute -right-32 top-16 hidden h-[560px] w-[560px] rounded-full lg:block"
+          style={{ background: "radial-gradient(circle, rgba(47,79,216,0.10) 0%, rgba(47,79,216,0) 65%)" }}
+          aria-hidden
+        />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-24">
+          <HeroReveal className="order-1 min-w-0 lg:order-1">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink sm:text-[12px]">
               For PhD candidates and their supervisors
             </p>
-            <h1 className="mt-5 font-serif text-[2.6rem] font-semibold leading-[1.08] tracking-tight text-ink sm:text-[3.2rem] lg:text-[3.6rem]">
-              Your literature review,{" "}
-              <span className="text-accent">defended row by row.</span>
-            </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-ink-2">
-              Kadi reads your articles into your review taxonomy, synthesises the field, and drafts to
-              your journal&apos;s guideline. Two documents you already have — your taxonomy and your
-              journal&apos;s checklist — become the whole workflow.
-            </p>
-            <div className="mt-9 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/register"
-                className="group inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-accent-2"
-              >
-                Create your workspace
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                href="/how-it-works"
-                className="inline-flex items-center rounded-md border border-line-2 bg-card px-6 py-3.5 text-[15px] font-semibold text-ink transition-colors hover:border-accent/40"
-              >
-                See how it works
-              </Link>
-              <span className="text-[13px] text-muted">
-                <span className="font-medium text-ink-2">100,000 free tokens</span> on signup
-                <span className="block">No card needed</span>
-              </span>
+            <div>
+              <h1 className="mt-4 font-serif text-[2.35rem] font-semibold leading-[1.1] tracking-tight text-ink sm:text-[3.1rem] lg:text-[3.6rem]">
+                Your literature review,{" "}
+                <span className="text-accent">defended row by row.</span>
+              </h1>
             </div>
-
-            <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3">
-              {["Evidence matrix", "Field synthesis", "Guideline audit"].map((label) => (
-                <span key={label} className="flex items-center gap-1.5 text-[12.5px] text-muted">
-                  <CheckCircle2 className="size-3.5 text-accent" />
-                  {label}
-                </span>
-              ))}
+            <div>
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-2 sm:text-[17px]">
+                Kadi reads your articles into your review taxonomy, synthesises the field, and drafts
+                to your journal&apos;s guideline. Two documents you already have — your taxonomy and
+                your journal&apos;s checklist — become the whole workflow.
+              </p>
             </div>
-          </div>
+            <div>
+              <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:flex-wrap sm:items-center">
+                <Link
+                  href="/register"
+                  className="group inline-flex items-center justify-center gap-2 rounded-md bg-accent px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-accent-2 hover:shadow-md active:scale-[0.98] sm:justify-start"
+                >
+                  Create your workspace
+                  <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
+                <Link
+                  href="/how-it-works"
+                  className="inline-flex items-center justify-center rounded-md border border-line-2 bg-card px-6 py-3.5 text-[15px] font-semibold text-ink transition-colors duration-200 hover:border-accent/40 active:scale-[0.98] sm:justify-start"
+                >
+                  See how it works
+                </Link>
+              </div>
+              <p className="mt-4 text-[13px] text-muted">
+                <span className="font-medium text-ink-2">100,000 free tokens</span> on signup · no card
+                needed
+              </p>
+            </div>
+            <div>
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                {["Evidence matrix", "Field synthesis", "Guideline audit"].map((label) => (
+                  <span key={label} className="flex items-center gap-1.5 text-[13px] text-muted">
+                    <CheckCircle2 className="size-4 text-accent" />
+                    {label}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </HeroReveal>
 
-          <div className="relative">
+          {/* The preview enters as one piece, rising with the hero cascade */}
+          <Reveal index={3} distance={28} duration={680} className="relative order-2 min-w-0 lg:order-2">
             <ProductPreview />
-            <div className="absolute -bottom-4 -left-4 hidden items-center gap-2.5 rounded-xl border border-line bg-card px-3.5 py-2.5 shadow-lg sm:flex">
+            <div className="absolute -bottom-4 left-4 hidden items-center gap-2.5 rounded-xl border border-line bg-card px-3.5 py-2.5 shadow-lg sm:flex">
               <span className="grid size-8 place-items-center rounded-md bg-accent-soft text-accent-ink">
                 <Zap className="size-4" />
               </span>
@@ -197,7 +213,7 @@ export default async function HomePage() {
                 <p className="text-[10.5px] text-muted">11 columns filled per article</p>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
@@ -206,11 +222,14 @@ export default async function HomePage() {
         <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8">
           <div className="grid grid-cols-2 gap-y-10 md:grid-cols-4">
             {FACTS.map((fact, index) => (
-              <div
+              <Reveal
                 key={fact.label}
+                index={index}
+                stagger={90}
+                distance={16}
                 className={`text-center ${index > 0 ? "md:border-l md:border-ink-line" : ""}`}
               >
-                <p className="font-serif text-[2.4rem] font-semibold tabular-nums tracking-tight">
+                <p className="font-serif text-[2.2rem] font-semibold tabular-nums tracking-tight sm:text-[2.4rem]">
                   {fact.prefix}
                   <CountUp to={fact.value} />
                   {fact.suffix}
@@ -218,7 +237,7 @@ export default async function HomePage() {
                 <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">
                   {fact.label}
                 </p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -226,31 +245,36 @@ export default async function HomePage() {
 
       {/* How it works (summary) */}
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
-              How it works
-            </p>
-            <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.4rem]">
-              From a stack of PDFs to a submitted manuscript
-            </h2>
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
+                How it works
+              </p>
+              <h2 className="mt-4 font-serif text-[1.9rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.4rem]">
+                From a stack of PDFs to a submitted manuscript
+              </h2>
+            </div>
+            <Link
+              href="/how-it-works"
+              className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-ink transition-colors hover:text-accent"
+            >
+              The full walkthrough <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+            </Link>
           </div>
-          <Link
-            href="/how-it-works"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-ink transition-colors hover:text-accent"
-          >
-            The full walkthrough <ArrowRight className="size-3.5" />
-          </Link>
-        </div>
+        </Reveal>
 
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step) => (
-            <div
+          {STEPS.map((step, index) => (
+            <Reveal
               key={step.number}
+              index={index}
+              stagger={90}
+              distance={22}
               className="group rounded-xl border border-line bg-card p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_16px_30px_-16px_rgba(15,18,24,0.25)]"
             >
               <div className="flex items-center justify-between">
-                <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent-ink">
+                <span className="grid size-10 place-items-center rounded-md bg-accent-soft text-accent-ink transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
                   <step.icon className="size-5" />
                 </span>
                 <span className="font-mono text-[12px] font-medium text-line-2 transition-colors group-hover:text-accent">
@@ -259,7 +283,7 @@ export default async function HomePage() {
               </div>
               <h3 className="mt-4 text-[15.5px] font-semibold text-ink">{step.title}</h3>
               <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">{step.body}</p>
-            </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -267,24 +291,24 @@ export default async function HomePage() {
       {/* Pricing preview */}
       <section id="pricing" className="border-y border-line bg-paper-2/40">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <div className="text-center">
+          <Reveal className="text-center">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
               Prepaid tokens
             </p>
-            <h2 className="mt-4 font-serif text-[2rem] font-semibold tracking-tight text-ink sm:text-[2.4rem]">
+            <h2 className="mt-4 font-serif text-[1.9rem] font-semibold tracking-tight text-ink sm:text-[2.4rem]">
               Pay for the work, not a subscription
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-[15.5px] leading-relaxed text-ink-2">
               One token is one model token, charged after the answer arrives. Failed calls are never
               billed. Every new account starts with 100,000 free tokens.
             </p>
-          </div>
+          </Reveal>
 
           <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {TOKEN_PACKS.map((pack) => {
+            {TOKEN_PACKS.map((pack, index) => {
               const isFeaturedPack = pack.id === "research";
               return (
-                <div key={pack.id} className="relative">
+                <Reveal key={pack.id} index={index} stagger={110} distance={24} className="relative">
                   {isFeaturedPack ? (
                     <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-accent px-3.5 py-1 text-[11px] font-semibold text-white">
                       Most popular
@@ -292,7 +316,7 @@ export default async function HomePage() {
                   ) : null}
                   <div
                     className={`flex h-full flex-col rounded-2xl border bg-card p-7 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_16px_30px_-16px_rgba(15,18,24,0.22)] ${
-                      isFeaturedPack ? "border-2 border-accent" : "border border-line"
+                      isFeaturedPack ? "border-2 border-accent shadow-[0_12px_36px_-18px_rgba(47,79,216,0.4)]" : "border border-line"
                     }`}
                   >
                     <h3 className="text-[15px] font-semibold text-ink">{pack.name}</h3>
@@ -326,13 +350,13 @@ export default async function HomePage() {
                       </Link>
                     </div>
                   </div>
-                </div>
+                </Reveal>
               );
             })}
           </div>
           <div className="mt-8 text-center">
-            <Link href="/pricing" className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-ink transition-colors hover:text-accent">
-              Compare every pack <ArrowRight className="size-3.5" />
+            <Link href="/pricing" className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-ink transition-colors hover:text-accent">
+              Compare every pack <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
             <p className="mt-3 text-[12.5px] text-muted">
               Payments are processed by Paystack. Buy a pack any time from inside the studio.
@@ -344,11 +368,11 @@ export default async function HomePage() {
       {/* Why Kadi — differentiators */}
       <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          <Reveal distance={24} className="lg:sticky lg:top-24 lg:self-start">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
               Why Kadi
             </p>
-            <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.4rem]">
+            <h2 className="mt-4 font-serif text-[1.9rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.4rem]">
               A studio built for the way doctorates are actually judged
             </h2>
             <p className="mt-5 text-[15.5px] leading-relaxed text-ink-2">
@@ -357,21 +381,27 @@ export default async function HomePage() {
             </p>
             <Link
               href="/why-kadi"
-              className="mt-7 inline-flex items-center gap-1.5 rounded-md border border-line-2 bg-card px-5 py-2.5 text-[13.5px] font-medium text-ink transition-colors hover:border-accent/40"
+              className="group mt-7 inline-flex items-center gap-1.5 rounded-md border border-line-2 bg-card px-5 py-2.5 text-[13.5px] font-medium text-ink transition-colors hover:border-accent/40"
             >
-              Read the full case <ArrowRight className="size-3.5" />
+              Read the full case <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
             </Link>
-          </div>
+          </Reveal>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {DIFFERENTIATORS.map((item) => (
-              <div key={item.title} className="rounded-xl border border-line bg-card p-5">
+            {DIFFERENTIATORS.map((item, index) => (
+              <Reveal
+                key={item.title}
+                index={index % 2 === 0 ? index / 2 : (index - 1) / 2}
+                stagger={90}
+                distance={18}
+                className="rounded-xl border border-line bg-card p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-14px_rgba(15,18,24,0.22)]"
+              >
                 <span className="grid size-9 place-items-center rounded-md bg-accent-soft text-accent-ink">
                   <item.icon className="size-4.5" />
                 </span>
                 <h3 className="mt-3.5 text-[14px] font-semibold text-ink">{item.title}</h3>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">{item.body}</p>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -381,43 +411,46 @@ export default async function HomePage() {
       {featured.length > 0 ? (
         <section className="border-y border-line bg-paper-2/40">
           <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div className="max-w-2xl">
-                <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
-                  From the blog
-                </p>
-                <h2 className="mt-4 font-serif text-[2rem] font-semibold tracking-tight text-ink sm:text-[2.4rem]">
-                  Guides for the defensible literature review
-                </h2>
+            <Reveal>
+              <div className="flex flex-wrap items-end justify-between gap-6">
+                <div className="max-w-2xl">
+                  <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
+                    From the blog
+                  </p>
+                  <h2 className="mt-4 font-serif text-[1.9rem] font-semibold tracking-tight text-ink sm:text-[2.4rem]">
+                    Guides for the defensible literature review
+                  </h2>
+                </div>
+                <Link
+                  href="/blog"
+                  className="group inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-ink transition-colors hover:text-accent"
+                >
+                  All articles <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
               </div>
-              <Link
-                href="/blog"
-                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-accent-ink transition-colors hover:text-accent"
-              >
-                All articles <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
+            </Reveal>
 
             <div className="mt-10 grid gap-5 md:grid-cols-2">
-              {featured.map((post) => (
-                <Link
-                  key={post.slug}
-                  href={`/blog/${post.slug}`}
-                  className="group flex flex-col rounded-xl border border-line bg-card p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_16px_30px_-16px_rgba(15,18,24,0.22)]"
-                >
-                  <div className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-                    <span className="text-accent-ink">{post.category}</span>
-                    <span>·</span>
-                    <span>{post.readingMinutes} min read</span>
-                  </div>
-                  <h3 className="mt-3 font-serif text-[1.25rem] font-semibold leading-snug text-ink transition-colors group-hover:text-accent-ink">
-                    {post.title}
-                  </h3>
-                  <p className="mt-2 line-clamp-3 text-[13.5px] leading-relaxed text-ink-2">{post.description}</p>
-                  <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent-ink">
-                    Read article <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </Link>
+              {featured.map((post, index) => (
+                <Reveal key={post.slug} index={index} stagger={110} distance={22}>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="group flex h-full flex-col rounded-xl border border-line bg-card p-6 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_16px_30px_-16px_rgba(15,18,24,0.22)]"
+                  >
+                    <div className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+                      <span className="text-accent-ink">{post.category}</span>
+                      <span>·</span>
+                      <span>{post.readingMinutes} min read</span>
+                    </div>
+                    <h3 className="mt-3 font-serif text-[1.25rem] font-semibold leading-snug text-ink transition-colors group-hover:text-accent-ink">
+                      {post.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-3 text-[13.5px] leading-relaxed text-ink-2">{post.description}</p>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent-ink">
+                      Read article <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -428,11 +461,11 @@ export default async function HomePage() {
       <section className="border-y border-line bg-paper-2/40">
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
           <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-            <div>
+            <Reveal distance={24}>
               <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent-ink">
                 Kadi in Ghana
               </p>
-              <h2 className="mt-4 font-serif text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.4rem]">
+              <h2 className="mt-4 font-serif text-[1.9rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2.4rem]">
                 Built in Ghana, for the Ghanaian doctorate
               </h2>
               <p className="mt-5 text-[15.5px] leading-relaxed text-ink-2">
@@ -442,23 +475,31 @@ export default async function HomePage() {
               </p>
               <Link
                 href="/ghana"
-                className="mt-7 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-accent-2"
+                className="group mt-7 inline-flex items-center gap-1.5 rounded-md bg-accent px-5 py-2.5 text-[13.5px] font-semibold text-white transition-colors hover:bg-accent-2"
               >
-                Research tools in Ghana <ArrowRight className="size-3.5" />
+                Research tools in Ghana <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </Link>
-            </div>
+            </Reveal>
             <div className="grid gap-3 sm:grid-cols-2">
-              {["University of Ghana", "KNUST", "UCC", "UDS", "GIMPA", "UHAS"].map((name) => (
-                <div key={name} className="rounded-xl border border-line bg-card px-5 py-4 text-[13.5px] font-medium text-ink-2">
+              {["University of Ghana", "KNUST", "UCC", "UDS", "GIMPA", "UHAS"].map((name, index) => (
+                <Reveal
+                  key={name}
+                  index={index % 3}
+                  stagger={70}
+                  distance={14}
+                  className="rounded-xl border border-line bg-card px-5 py-4 text-[13.5px] font-medium text-ink-2 transition-colors duration-200 hover:border-accent/40"
+                >
                   {name}
-                </div>
+                </Reveal>
               ))}
-              <Link
-                href="/ghana"
-                className="rounded-xl border border-accent/40 bg-accent-soft px-5 py-4 text-[13.5px] font-semibold text-accent-ink transition-colors hover:border-accent sm:col-span-2"
-              >
-                + UENR, Ashesi, and how each fits — see the Ghana hub
-              </Link>
+              <Reveal index={3} stagger={70} distance={14} className="sm:col-span-2">
+                <Link
+                  href="/ghana"
+                  className="block rounded-xl border border-accent/40 bg-accent-soft px-5 py-4 text-[13.5px] font-semibold text-accent-ink transition-colors hover:border-accent"
+                >
+                  + UENR, Ashesi, and how each fits — see the Ghana hub
+                </Link>
+              </Reveal>
             </div>
           </div>
         </div>
@@ -466,21 +507,23 @@ export default async function HomePage() {
 
       {/* Closing band */}
       <section className="bg-ink text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-5 py-16 sm:px-8">
-          <div>
-            <h2 className="font-serif text-[1.8rem] font-semibold tracking-tight sm:text-[2rem]">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-5 py-16 sm:px-8 lg:flex-row lg:items-center">
+          <Reveal distance={18}>
+            <h2 className="font-serif text-[1.7rem] font-semibold tracking-tight sm:text-[2rem]">
               Your next committee meeting deserves better rows
             </h2>
             <p className="mt-2 max-w-xl text-[14.5px] text-ink-muted">
               Create an account, upload one article, and watch the matrix fill itself in.
             </p>
-          </div>
-          <Link
-            href="/register"
-            className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm transition-colors hover:bg-accent-2"
-          >
-            Start free <ArrowRight className="size-4" />
-          </Link>
+          </Reveal>
+          <Reveal index={1} distance={18}>
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-6 py-3.5 text-[15px] font-semibold text-white shadow-sm transition-all duration-200 hover:bg-accent-2 hover:shadow-md active:scale-[0.98]"
+            >
+              Start free <ArrowRight className="size-4" />
+            </Link>
+          </Reveal>
         </div>
       </section>
 

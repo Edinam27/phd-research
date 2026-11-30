@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Logo } from "@/components/site/logo";
+
 const WORKFLOW = [
   {
     step: "01",
@@ -30,9 +32,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="grid-paper pointer-events-none absolute inset-0 opacity-[0.06]" />
         <div className="relative">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="grid size-9 place-items-center rounded-sm bg-accent font-serif text-base font-semibold">
-              K
-            </span>
+            <Logo size="lg" />
             <span className="font-serif text-lg tracking-tight">Kadi Research Studio</span>
           </Link>
 

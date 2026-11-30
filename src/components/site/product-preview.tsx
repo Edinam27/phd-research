@@ -177,7 +177,7 @@ export function ProductPreview() {
   const ActiveView = VIEWS[active];
 
   return (
-    <div className="rounded-2xl border border-line bg-paper-2/60 p-3 shadow-[0_24px_50px_-24px_rgba(15,18,24,0.35)] backdrop-blur sm:p-4">
+    <div className="min-w-0 overflow-hidden rounded-2xl border border-line bg-paper-2/60 p-3 shadow-[0_24px_50px_-24px_rgba(15,18,24,0.35)] backdrop-blur sm:p-4">
       <div className="mb-3 flex flex-wrap gap-1">
         {TABS.map((tab) => (
           <button
@@ -195,7 +195,7 @@ export function ProductPreview() {
           </button>
         ))}
       </div>
-      <div className="min-h-[220px]">
+      <div className="min-h-[220px] min-w-0">
         <ActiveView />
       </div>
     </div>

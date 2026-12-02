@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Check,
@@ -969,7 +969,6 @@ type ExportChoice = {
   /** Opens in a new tab instead of downloading. */
   newTab?: boolean;
 };
-
 const EXPORT_CHOICES: ExportChoice[] = [
   {
     key: "docx",
@@ -995,10 +994,42 @@ const EXPORT_CHOICES: ExportChoice[] = [
 /**
  * The Word download and the PDF both come from the same export endpoint, so the
  * choice is a menu rather than two buttons fighting for the header.
+ *
+ * The menu is fixed-positioned against the viewport, measured from the button
+ * on open: the header's action row wraps on phones, so an anchored
+ * `absolute right-0` menu can end up half off-screen. Clamping to the viewport
+ * keeps it readable on every width.
  */
+const MENU_WIDTH = 320;
+const MENU_GAP = 6;
+const MENU_MARGIN = 8;
+
+type MenuPosition = { top: number; left: number; width: number };
+
+function menuPositionFor(anchor: DOMRect, viewportWidth: number): MenuPosition {
+  const width = Math.min(MENU_WIDTH, viewportWidth - MENU_MARGIN * 2);
+  const left = Math.min(
+    Math.max(MENU_MARGIN, anchor.right - width),
+    viewportWidth - width - MENU_MARGIN,
+  );
+  return { top: anchor.bottom + MENU_GAP, left, width };
+}
+
 function ExportMenu({ manuscriptId, title }: { manuscriptId: string; title: string }) {
   const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<MenuPosition | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLSpanElement>(null);
+
+  const measure = useCallback(() => {
+    const anchor = anchorRef.current?.getBoundingClientRect();
+    if (anchor) setPosition(menuPositionFor(anchor, window.innerWidth));
+  }, []);
+
+  useLayoutEffect(() => {
+    if (open) measure();
+    else setPosition(null);
+  }, [open, measure]);
 
   useEffect(() => {
     if (!open) return;
@@ -1008,13 +1039,20 @@ function ExportMenu({ manuscriptId, title }: { manuscriptId: string; title: stri
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
+    // Keep the menu under its button while the page scrolls or the viewport
+    // changes — it is positioned against the button, not the document.
+    const move = () => measure();
     document.addEventListener("mousedown", close);
     document.addEventListener("keydown", escape);
+    window.addEventListener("resize", move);
+    window.addEventListener("scroll", move, true);
     return () => {
       document.removeEventListener("mousedown", close);
       document.removeEventListener("keydown", escape);
+      window.removeEventListener("resize", move);
+      window.removeEventListener("scroll", move, true);
     };
-  }, [open]);
+  }, [open, measure]);
 
   const choose = (choice: ExportChoice) => {
     setOpen(false);
@@ -1028,24 +1066,27 @@ function ExportMenu({ manuscriptId, title }: { manuscriptId: string; title: stri
 
   return (
     <div className="relative" ref={ref}>
-      <Button
-        variant="ghost"
-        size="sm"
-        title="Export this manuscript"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <Download className="size-3.5" />
-        Export
-        <ChevronDown className="size-3.5 opacity-60" />
-      </Button>
+      <span ref={anchorRef} className="inline-block">
+        <Button
+          variant="ghost"
+          size="sm"
+          title="Export this manuscript"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+        >
+          <Download className="size-3.5" />
+          Export
+          <ChevronDown className="size-3.5 opacity-60" />
+        </Button>
+      </span>
 
-      {open ? (
+      {open && position ? (
         <div
           role="menu"
           aria-label="Export formats"
-          className="absolute right-0 z-40 mt-1.5 w-80 overflow-hidden rounded-md border border-line bg-card shadow-[0_8px_28px_rgba(16,19,25,0.14)]"
+          style={{ top: position.top, left: position.left, width: position.width }}
+          className="fixed z-50 overflow-hidden rounded-md border border-line bg-card shadow-[0_8px_28px_rgba(16,19,25,0.14)]"
         >
           <div className="border-b border-line bg-paper-2 px-3 py-2">
             <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-muted">Export manuscript</p>

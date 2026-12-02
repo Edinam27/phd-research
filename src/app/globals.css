@@ -64,10 +64,15 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Phones: the page must never scroll sideways. Long words, wide tables and
+     stray fixed widths are wrapped or clipped inside their own containers
+     instead of widening the document. */
   body {
     background-color: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   ::selection {
@@ -286,6 +291,36 @@
 @media (prefers-reduced-motion: reduce) {
   .halo-breathe {
     animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Mobile hygiene — no side gutters, no sideways scroll, long words    */
+/* and wide tables contained. Applies below lg, where the sidebar      */
+/* collapses away.                                                     */
+/* ------------------------------------------------------------------ */
+@media (max-width: 1023.98px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  /* Wide tables scroll inside their own box instead of widening the page. */
+  table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    overflow-wrap: break-word;
+  }
+  input,
+  select,
+  textarea {
+    max-width: 100%;
   }
 }
 

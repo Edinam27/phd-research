@@ -979,8 +979,8 @@ const EXPORT_CHOICES: ExportChoice[] = [
   },
   {
     key: "clean",
-    label: "Word — clean copy",
-    hint: "Just the manuscript: no contents, no budgets, no notes. Ready for a supervisor or a journal template.",
+    label: "Word — submission copy",
+    hint: "Manuscript only: no notes, budgets, placeholders or studio branding. Ready to submit.",
     icon: FileText,
   },
   {

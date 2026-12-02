@@ -41,9 +41,15 @@ export function MobileBottomNav({ items, pathname, onOpenNotebooks }: MobileBott
   return (
     <nav
       aria-label="Primary"
-      className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-ink-line bg-ink pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="no-print fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 lg:hidden"
     >
-      <div className={cn("mx-auto grid max-w-lg", usageItem ? "grid-cols-4" : "grid-cols-3")}>
+      <div
+        className={cn(
+          "mx-auto max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-ink/80 backdrop-blur-xl",
+          "shadow-[0_10px_30px_rgba(15,18,24,0.35)]",
+        )}
+      >
+        <div className={cn("grid", usageItem ? "grid-cols-4" : "grid-cols-3")}>
         {/* Dashboard */}
         <TabLink
           href="/dashboard"
@@ -74,6 +80,7 @@ export function MobileBottomNav({ items, pathname, onOpenNotebooks }: MobileBott
 
         {/* Settings */}
         <TabLink href={settingsItem.href} label={settingsItem.label} icon={settingsItem.icon} active={isActive(settingsItem.href)} />
+        </div>
       </div>
     </nav>
   );

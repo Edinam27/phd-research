@@ -68,7 +68,7 @@ export async function GET(request: Request, { params }: Params) {
         sections,
         words,
         options: cleanCopy
-          ? { includeApparatus: false, plainText: true }
+          ? { includeApparatus: false, plainText: true, submissionReady: true }
           : { includeApparatus: true },
       });
       return new Response(new Uint8Array(buffer), {

@@ -251,7 +251,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
 
         <LowBalanceBanner isAdmin={user.isAdmin} />
 
-        <main className="min-w-0 flex-1 pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
+        <main className="min-w-0 flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">{children}</main>
       </div>
 
       <TokenExhaustedModal />

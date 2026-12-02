@@ -23,7 +23,7 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <div className="border-b border-line bg-paper/60 px-5 py-5 sm:px-7">
+    <div className="border-b border-line bg-paper/60 px-4 py-5 sm:px-7">
       <div className="mx-auto max-w-[1500px]">
         {crumbs?.length ? (
           <nav className="mb-2 flex flex-wrap items-center gap-1.5 text-[12px] text-muted">
@@ -69,6 +69,6 @@ export function PageBody({
   wide?: boolean;
 }) {
   return (
-    <div className={cn("px-5 py-6 sm:px-7", !wide && "mx-auto max-w-[1500px]", className)}>{children}</div>
+    <div className={cn("px-4 py-6 sm:px-7", !wide && "mx-auto max-w-[1500px]", className)}>{children}</div>
   );
 }

@@ -250,6 +250,66 @@ function sectionBody(content: string, submission = false): (Paragraph | Table)[]
   return sectionParagraphs(content, submission);
 }
 
+/* ------------------------------------------------------------------ */
+/* Reference list — submission copy                                    */
+/* ------------------------------------------------------------------ */
+
+/** The secondary-source appendix the drafting prompt asks for; never submitted. */
+const NAMED_WITHIN = /^named\s+within/i;
+
+/** Labels and callouts that are apparatus, not entries. */
+const REFERENCE_NOISE =
+  /^(references?|bibliography|works cited|named within.*)$/i;
+
+/**
+ * Reads the drafted References section into clean APA entries: one per line,
+ * numbering and bullets stripped, the secondary-source appendix dropped,
+ * duplicates removed and the list sorted alphabetically — APA order.
+ */
+function apaReferenceEntries(content: string): string[] {
+  const entries: string[] = [];
+  for (const rawLine of content.replace(/\r\n?/g, "\n").split("\n")) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    if (NAMED_WITHIN.test(line)) break;
+    if (REFERENCE_NOISE.test(line)) continue;
+    if (/^insert\s+(table|figure)\s/i.test(line)) continue;
+    const entry = line
+      .replace(/^(?:\[\d+\]|\d+[.)]|\(\d+\)|[-*•·–])\s+/, "")
+      .trim();
+    if (entry) entries.push(entry);
+  }
+
+  const seen = new Set<string>();
+  return entries
+    .filter((entry) => {
+      const key = entry.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" }));
+}
+
+/**
+ * The reference list as Word paragraphs: hanging indent, left-aligned, no
+ * numbering — standard APA list formatting for a submission copy.
+ */
+function apaReferenceParagraphs(
+  content: string,
+  plain: (text: string) => string,
+): (Paragraph | Table)[] {
+  return apaReferenceEntries(content).map(
+    (entry) =>
+      new Paragraph({
+        alignment: AlignmentType.LEFT,
+        indent: { left: 720, hanging: 720 },
+        spacing: { after: 120 },
+        children: [new TextRun({ text: plain(entry), ...BODY })],
+      }),
+  );
+}
+
 function wordBudget(section: ManuscriptSection): string {
   const words = section.content.trim() ? section.content.trim().split(/\s+/).length : 0;
   const budget = section.wordMax > 0 ? `${section.wordMin}-${section.wordMax}` : "open";
@@ -351,6 +411,16 @@ export async function buildManuscriptDocx(input: ManuscriptDocumentInput): Promi
       ? `${wordBudget(section)} · ${section.status}${checklist.total > 0 ? ` · checklist ${checklist.done}/${checklist.total}` : ""}`
       : "";
 
+    // The submission copy renders the reference list as standard APA:
+    // alphabetical, unnumbered, hanging indent — no drafting apparatus.
+    const body =
+      submission && section.sectionKey === "references"
+        ? apaReferenceParagraphs(section.content, clean)
+        : sectionBody(section.content, submission);
+
+    // Submission copy omits a section that carries nothing.
+    if (body.length === 0 && !apparatus) continue;
+
     children.push(
       new Paragraph({
         text: clean(section.heading),
@@ -366,7 +436,7 @@ export async function buildManuscriptDocx(input: ManuscriptDocumentInput): Promi
       );
     }
 
-    children.push(...sectionBody(section.content, submission));
+    children.push(...body);
   }
 
   if (apparatus) {

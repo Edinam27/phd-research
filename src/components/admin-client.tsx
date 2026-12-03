@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 
 import { TokenEconomyView } from "@/components/admin-economy";
+import { AdminCrmView } from "@/components/admin-crm";
 import { PageBody, PageHeader } from "@/components/page-header";
 import {
   Alert,
@@ -107,9 +108,10 @@ type AdminOverview = {
   manuscripts: AdminManuscript[];
 };
 
-type View = "accounts" | "workspaces" | "drafts" | "economy";
+type View = "crm" | "accounts" | "workspaces" | "drafts" | "economy";
 
 const VIEWS: { value: View; label: string }[] = [
+  { value: "crm", label: "CRM" },
   { value: "accounts", label: "Accounts" },
   { value: "workspaces", label: "Workspaces" },
   { value: "drafts", label: "Drafts" },
@@ -142,7 +144,7 @@ const TD = "px-4 py-3 align-top text-[13px] text-ink-2";
 const TD_NUMBER = cn(TD, "text-right font-mono text-[12.5px] tabular-nums");
 
 export function AdminClient() {
-  const [view, setView] = useState<View>("accounts");
+  const [view, setView] = useState<View>("crm");
   const [data, setData] = useState<AdminOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -218,7 +220,7 @@ export function AdminClient() {
                 >
                   {entry.label}
                   <span className="ml-2 font-mono text-[11px] text-muted">
-                    {entry.value === "accounts"
+                    {entry.value === "crm" || entry.value === "accounts"
                       ? data.users.length
                       : entry.value === "workspaces"
                         ? data.notebooks.length
@@ -229,6 +231,8 @@ export function AdminClient() {
                 </button>
               ))}
             </div>
+
+            {view === "crm" ? <AdminCrmView /> : null}
 
             {view === "accounts" ? (
               <Card className="mt-3">

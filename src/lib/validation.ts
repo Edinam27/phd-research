@@ -111,7 +111,7 @@ export const reviewUpdateSchema = reviewSchema.partial();
 
 export const manuscriptSchema = z.object({
   title: z.string().trim().min(3, "Give the manuscript a title.").max(300),
-  kind: z.enum(["article", "proposal", "abstract"]).default("article"),
+  kind: z.enum(["article", "proposal", "abstract", "project"]).default("article"),
   researchType: researchType.default("empirical"),
   studyType: studyType.default("quantitative"),
   /** Empty means every non-excluded review in the notebook. */

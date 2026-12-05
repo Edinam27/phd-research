@@ -1,6 +1,6 @@
 import type { Manuscript, ManuscriptSection, Notebook } from "@/db/schema";
 import { parseSectionBlocks, type Block } from "@/lib/document-blocks";
-import { FULL_MANUSCRIPT } from "@/lib/guideline";
+import { wordTargetFor } from "@/lib/guideline";
 
 /**
  * A print stylesheet for the manuscript: A4, serif body at thesis sizing, and
@@ -194,7 +194,7 @@ export function buildManuscriptPrintHtml(input: ManuscriptPrintInput): string {
     `${manuscript.kind} template · ${manuscript.studyType} study · ${manuscript.researchType} research`,
     notebook.researchArea ? `Research area: ${notebook.researchArea}` : null,
     manuscript.targetJournal ? `Target journal: ${manuscript.targetJournal}` : null,
-    `Status: ${manuscript.status} · ${words} words (guideline target ${FULL_MANUSCRIPT.wordMin}-${FULL_MANUSCRIPT.wordMax})`,
+    `Status: ${manuscript.status} · ${words} words (guideline target ${wordTargetFor(manuscript.kind).wordMin}-${wordTargetFor(manuscript.kind).wordMax})`,
   ].filter((line): line is string => Boolean(line));
 
   const abstract = manuscript.abstract?.trim()

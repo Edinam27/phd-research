@@ -36,6 +36,7 @@ const KIND_TONE: Record<ManuscriptKind, "accent" | "good" | "neutral"> = {
   article: "accent",
   proposal: "good",
   abstract: "neutral",
+  project: "good",
 };
 
 function kindLabel(kind: ManuscriptKind): string {

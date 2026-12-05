@@ -18,7 +18,7 @@ import {
 } from "docx";
 
 import type { Manuscript, ManuscriptSection, Notebook } from "@/db/schema";
-import { FULL_MANUSCRIPT } from "@/lib/guideline";
+import { wordTargetFor } from "@/lib/guideline";
 import { parseSectionBlocks, plainTypography, type Block } from "@/lib/document-blocks";
 
 const INK = "111827";
@@ -352,7 +352,7 @@ export async function buildManuscriptDocx(input: ManuscriptDocumentInput): Promi
     `${manuscript.kind} template · ${manuscript.studyType} study · ${manuscript.researchType} research`,
     notebook.researchArea ? `Research area: ${notebook.researchArea}` : null,
     manuscript.targetJournal ? `Target journal: ${manuscript.targetJournal}` : null,
-    `Status: ${manuscript.status} · ${words} words (guideline target ${FULL_MANUSCRIPT.wordMin}-${FULL_MANUSCRIPT.wordMax})`,
+    `Status: ${manuscript.status} · ${words} words (guideline target ${wordTargetFor(manuscript.kind).wordMin}-${wordTargetFor(manuscript.kind).wordMax})`,
   ].filter((line): line is string => Boolean(line));
 
   const children: (Paragraph | Table)[] = [

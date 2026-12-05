@@ -284,6 +284,14 @@ Return the JSON object now.`,
 /* Manuscript sections                                                 */
 /* ------------------------------------------------------------------ */
 
+/** Names the kind of document being ghost-written, for the drafting prompt's system line. */
+function kindLabelForPrompt(kind: string): string {
+  if (kind === "proposal") return "research proposal";
+  if (kind === "project") return "undergraduate project report";
+  if (kind === "abstract") return "conference abstract";
+  return "journal manuscript";
+}
+
 export function manuscriptSectionMessages(input: {
   notebook: NotebookLike;
   manuscript: Pick<
@@ -337,7 +345,7 @@ ${renderLibrary(library)}`
   return [
     {
       role: "system",
-      content: `You are ghost-writing a PhD ${input.manuscript.kind === "proposal" ? "research proposal" : "journal manuscript"} to a fixed journal template. You write polished, publishable academic prose that a supervisor would accept with light editing.
+      content: `You are ghost-writing a PhD ${kindLabelForPrompt(input.manuscript.kind)} to a fixed academic template. You write polished, publishable academic prose that a supervisor would accept with light editing.
 
 ${manuscriptStyleBlock(input.manuscript.id)}
 

@@ -16,6 +16,14 @@
 
 export const FULL_MANUSCRIPT = { wordMin: 5000, wordMax: 8000 } as const;
 
+/** Word budget for an undergraduate project report / dissertation (UPSA framework: 7,000-10,000 words). */
+export const FULL_PROJECT = { wordMin: 7000, wordMax: 10000 } as const;
+
+/** The total word budget that applies to a given manuscript kind. */
+export function wordTargetFor(kind: string): { wordMin: number; wordMax: number } {
+  return kind === "project" ? FULL_PROJECT : FULL_MANUSCRIPT;
+}
+
 export type StudyType = "quantitative" | "qualitative" | "mixed";
 /** What kind of paper is being written, independent of its methodological orientation. */
 export type ResearchType =
@@ -25,7 +33,7 @@ export type ResearchType =
   | "narrative-review"
   | "case-study"
   | "editorial";
-export type ManuscriptKind = "article" | "proposal" | "abstract";
+export type ManuscriptKind = "article" | "proposal" | "abstract" | "project";
 
 export type GuidelineSection = {
   /** Stable key, also used as the DB `section_key`. */
@@ -322,6 +330,387 @@ export const PROPOSAL_ONLY_SECTIONS: GuidelineSection[] = [
   },
 ];
 
+/**
+ * Undergraduate project report, transcribed from the UPSA Department of
+ * Communication Studies "Simplified Framework for Project Work Supervision"
+ * (GUIDELINES FOR PROJECT WORK SUPERVISION - UNDERGRADUATE.pdf).
+ *
+ * Five chapters: Introduction (nine sections) -> Literature Review (the
+ * theoretical review, empirical review and conceptual framework) ->
+ * Methodology (eight sections, branching on quantitative vs qualitative) ->
+ * Data Presentation, Analysis and Discussion -> Summary, Conclusions and
+ * Recommendations. Expected length 7,000-10,000 words (FULL_PROJECT).
+ */
+
+export const PROJECT_SECTIONS: GuidelineSection[] = [
+  {
+    key: "project-background",
+    heading: "Chapter One — Background of the Study",
+    wordMin: 500,
+    wordMax: 700,
+    appliesTo: "all",
+    checklist: [
+      "The general issue or phenomenon under study",
+      "Historical or social context of the topic",
+      "What previous studies have said on the topic, citing related literature to corroborate",
+      "Why the area being investigated is important",
+      "Movement from the global perspective to the African perspective, then the Ghanaian context, then the specific research focus",
+    ],
+    guidance:
+      "Introduce the research topic and its context. Explain the general issue or phenomenon under study, its historical or social context, and what previous studies have said — citing related literature to corroborate. Establish why the area is important. Follow the guideline's funnel structure: begin with the global perspective, narrow to the African perspective, then the Ghanaian context, and end at the specific research focus.",
+  },
+  {
+    key: "project-problem",
+    heading: "Chapter One — Statement of the Problem",
+    wordMin: 400,
+    wordMax: 600,
+    appliesTo: "all",
+    checklist: [
+      "What is wrong, missing, or not well understood in prior literature",
+      "Evidence that the problem exists",
+      "The research gap — the area that requires resolution for which the study is necessary",
+      "A closing statement of why the study is necessary",
+    ],
+    guidance:
+      "Clearly identify the specific issue the research addresses. Describe what is wrong, missing or not well understood in the prior literature, show evidence that the problem exists, and identify the research gap — the area requiring resolution for which this study is necessary. End with a statement of why the study is necessary.",
+  },
+  {
+    key: "project-objectives",
+    heading: "Chapter One — Objectives of the Study",
+    wordMin: 200,
+    wordMax: 300,
+    appliesTo: "all",
+    checklist: [
+      "A general objective stating the overall aim of the research",
+      "Specific objectives stating smaller measurable goals, introduced by the preamble 'The objectives of the study are:' and numbered",
+      "Objectives phrased with action verbs such as 'to find out', 'to explore', 'to investigate'",
+    ],
+    guidance:
+      "State the general objective — the overall aim of the research — then the specific objectives as smaller measurable goals. Introduce the list with the preamble 'The objectives of the study are:' and phrase each objective with an action verb: 'to find out…', 'to explore…', 'to investigate…'. Number the specific objectives.",
+  },
+  {
+    key: "project-questions",
+    heading: "Chapter One — Research Questions",
+    wordMin: 100,
+    wordMax: 200,
+    appliesTo: "qualitative",
+    checklist: [
+      "Questions the research seeks to answer, each one clear",
+      "Each question aligned with an objective",
+      "Questions that guide the analysis",
+    ],
+    guidance:
+      "Pose the questions the research seeks to answer. Each must be clear, align with an objective, and guide the analysis. Ask one question per specific objective where possible.",
+  },
+  {
+    key: "project-hypotheses",
+    heading: "Chapter One — Research Hypotheses",
+    wordMin: 100,
+    wordMax: 200,
+    appliesTo: "quantitative",
+    checklist: [
+      "Testable statements predicting relationships between variables",
+      "A null hypothesis (H0) stating no relationship",
+      "An alternative hypothesis (H1) stating a relationship exists",
+      "Directional and testable forms, e.g. 'H0: Social media use has no significant effect on…' / 'H1: Social media use significantly influences…'",
+    ],
+    guidance:
+      "State testable hypotheses predicting relationships between variables. For each pairing give the null hypothesis (H0) — no relationship — and the alternative (H1) — a relationship exists — in the guideline's form: 'H0: X has no significant effect on Y among Z' / 'H1: X significantly influences Y among Z'. Keep them directional and testable.",
+  },
+  {
+    key: "project-significance",
+    heading: "Chapter One — Significance of the Study",
+    wordMin: 200,
+    wordMax: 300,
+    appliesTo: "all",
+    checklist: [
+      "Who will benefit from the research and how (scholars, policymakers, media practitioners, students, institutions)",
+      "Practical contributions",
+      "Academic contributions",
+      "Policy contributions",
+    ],
+    guidance:
+      "Explain who will benefit from the research and how. Name the beneficiaries — scholars, policymakers, media practitioners, students, institutions — and spell out the practical, academic and policy contributions each group gains.",
+  },
+  {
+    key: "project-scope",
+    heading: "Chapter One — Scope of the Study",
+    wordMin: 150,
+    wordMax: 250,
+    appliesTo: "all",
+    checklist: [
+      "Geographic scope",
+      "Population studied",
+      "Time period",
+      "Variables examined",
+    ],
+    guidance:
+      "Specify the boundaries of the research: the geographic scope, the population studied, the time period, and the variables examined. State each as a deliberate boundary, e.g. 'The study focuses on undergraduate students in selected public universities in Ghana.'",
+  },
+  {
+    key: "project-limitations",
+    heading: "Chapter One — Limitations of the Study",
+    wordMin: 150,
+    wordMax: 200,
+    appliesTo: "all",
+    checklist: [
+      "Factors beyond the researcher's control that may affect the study",
+      "Each limitation explained — e.g. limited time, small sample size, restricted access to respondents, limited data availability",
+      "How each may affect the results",
+    ],
+    guidance:
+      "Identify the factors beyond the researcher's control that may affect the study — limited time, small sample size, restricted access to respondents, limited data availability — and explain how each may affect the results.",
+  },
+  {
+    key: "project-definitions",
+    heading: "Chapter One — Definition of Key Terms",
+    wordMin: 150,
+    wordMax: 200,
+    appliesTo: "all",
+    checklist: [
+      "Important concepts used in the study, each defined",
+      "Definitions that show how each term is used in this study",
+    ],
+    guidance:
+      "Define the important concepts used in the study so readers understand them clearly. Each definition should show how the term is used in this study, not merely a dictionary meaning. Format each as the term, a colon, and its working definition.",
+  },
+  {
+    key: "project-theoretical-review",
+    heading: "Chapter Two — Theoretical Review",
+    wordMin: 550,
+    wordMax: 800,
+    appliesTo: "all",
+    checklist: [
+      "The theories that explain the research topic",
+      "Who developed each theory",
+      "The main assumptions of each theory",
+      "The relevance of each theory to this study",
+    ],
+    guidance:
+      "Discuss the theories that explain the research topic. For each theory: who developed it, its main assumptions, and its relevance to this study. Ground each in its original literature and connect it explicitly to the study's variables.",
+  },
+  {
+    key: "project-empirical-review",
+    heading: "Chapter Two — Empirical Review",
+    wordMin: 850,
+    wordMax: 1100,
+    appliesTo: "all",
+    checklist: [
+      "Previous studies conducted on the topic, reviewed one by one",
+      "For each study: its purpose (often derived from the project topic), methods used, and findings",
+      "Similarities and differences between each study and this one",
+      "The research gaps the review identifies",
+    ],
+    guidance:
+      "Review previous studies conducted on the topic. For each study discuss the purpose of the study, the methods used, and the findings, then state the similarities and differences with your own study. The section must surface the research gaps the study will fill.",
+  },
+  {
+    key: "project-conceptual-framework",
+    heading: "Chapter Two — Conceptual Framework",
+    wordMin: 300,
+    wordMax: 400,
+    appliesTo: "all",
+    checklist: [
+      "A diagram or explanation showing relationships between variables or concepts",
+      "Independent variable(s) linked to the dependent variable",
+      "A short narrative explaining the linkages the diagram shows",
+    ],
+    guidance:
+      "Present a diagram or explanation showing the relationships between the variables or concepts — the independent variable(s) feeding the dependent variable, e.g. 'Social Media Exposure → Political Participation'. Describe in prose what the framework claims and why the linkages are expected. Flag the diagram as INSERT FIGURE 1 HERE ABOUT where it belongs.",
+  },
+  {
+    key: "project-design",
+    heading: "Chapter Three — Research Design",
+    wordMin: 200,
+    wordMax: 300,
+    appliesTo: "all",
+    checklist: [
+      "The overall strategy of the research (survey, experiment, case study, ethnography or another design)",
+      "Why the design is suitable for this study",
+    ],
+    guidance:
+      "Explain the overall strategy of the research — survey, experiment, case study, ethnography or another design — and justify why that design suits this study's questions.",
+  },
+  {
+    key: "project-population",
+    heading: "Chapter Three — Population of the Study",
+    wordMin: 150,
+    wordMax: 250,
+    appliesTo: "all",
+    checklist: [
+      "The entire group the research focuses on",
+      "Population defined with its boundary (e.g. all undergraduate students in Ghanaian universities)",
+    ],
+    guidance:
+      "Define the entire group the research focuses on, with its boundary stated clearly, e.g. 'All undergraduate students in Ghanaian universities.'",
+  },
+  {
+    key: "project-sampling",
+    heading: "Chapter Three — Sample and Sampling Technique",
+    wordMin: 200,
+    wordMax: 300,
+    appliesTo: "all",
+    checklist: [
+      "The sampling technique used (random, stratified, purposive, snowball or another)",
+      "How respondents were selected",
+      "Why that technique was chosen",
+    ],
+    guidance:
+      "Because studying the entire population is difficult, state the sample and the technique used to select it — random, stratified, purposive, snowball or another. Explain how respondents were selected and why that technique fits the study.",
+  },
+  {
+    key: "project-data-collection",
+    heading: "Chapter Three — Data Collection Methods",
+    wordMin: 200,
+    wordMax: 300,
+    appliesTo: "all",
+    checklist: [
+      "How data was obtained (questionnaires, interviews, focus groups, observation, document analysis)",
+      "The instruments or routes used for each method",
+    ],
+    guidance:
+      "Explain how the data was obtained — through questionnaires, interviews, focus groups, observation or document analysis — and the route each method used.",
+  },
+  {
+    key: "project-instruments",
+    heading: "Chapter Three — Research Instruments",
+    wordMin: 200,
+    wordMax: 300,
+    appliesTo: "all",
+    checklist: [
+      "The tools used to collect data (structured questionnaire, interview guide, observation checklist)",
+      "What each instrument measures and how it is administered",
+    ],
+    guidance:
+      "Describe the tools used to collect data — the structured questionnaire, interview guide or observation checklist — and what each measures and how it is administered.",
+  },
+  {
+    key: "project-validity",
+    heading: "Chapter Three — Validity and Reliability",
+    wordMin: 150,
+    wordMax: 250,
+    appliesTo: "quantitative",
+    checklist: [
+      "Validity — that the instrument measures what it is supposed to measure",
+      "Reliability — that the instrument produces consistent results",
+      "Evidence for both (pilot study, Cronbach's alpha, expert review)",
+    ],
+    guidance:
+      "Show the quality of the research instrument: validity — the instrument measures what it is supposed to measure — and reliability — it produces consistent results. Give the evidence for both, such as a pilot study, Cronbach's alpha or expert review.",
+  },
+  {
+    key: "project-trustworthiness",
+    heading: "Chapter Three — Trustworthiness",
+    wordMin: 150,
+    wordMax: 250,
+    appliesTo: "qualitative",
+    checklist: [
+      "Credibility",
+      "Transferability",
+      "Dependability",
+      "Confirmability",
+    ],
+    guidance:
+      "Address the four trustworthiness criteria for qualitative research — credibility, transferability, dependability and confirmability — with the specific strategy used for each.",
+  },
+  {
+    key: "project-analysis-procedure",
+    heading: "Chapter Three — Data Analysis Procedure",
+    wordMin: 200,
+    wordMax: 300,
+    appliesTo: "all",
+    checklist: [
+      "How the data was analysed",
+      "Quantitative: the statistics used (percentages, means, regression, correlation)",
+      "Qualitative: the analytic route (coding, thematic analysis, narrative interpretation)",
+    ],
+    guidance:
+      "Explain how the data was analysed. For quantitative work state the statistics — percentages, means, regression, correlation; for qualitative work the analytic route — coding, thematic analysis, narrative interpretation — and tie the analysis back to each research question or hypothesis.",
+  },
+  {
+    key: "project-data-presentation",
+    heading: "Chapter Four — Data Presentation and Analysis",
+    wordMin: 800,
+    wordMax: 1100,
+    appliesTo: "all",
+    checklist: [
+      "Quantitative: tables, graphs and statistical interpretation",
+      "Qualitative: themes, narratives and direct quotations",
+      "The data interpreted in relation to the research questions",
+    ],
+    guidance:
+      "Present the data and analyse it. For quantitative studies use tables, graphs and statistical interpretation; for qualitative studies use themes, narratives and direct quotations. Interpret what the data means in relation to the research questions. Flag tables as INSERT TABLE n HERE ABOUT where they belong.",
+  },
+  {
+    key: "project-discussion",
+    heading: "Chapter Four — Discussion of Findings",
+    wordMin: 500,
+    wordMax: 650,
+    appliesTo: "all",
+    checklist: [
+      "Each finding discussed in the light of relevant literature",
+      "Agreements with prior studies named ('the results align with what McNair (2023) found…')",
+      "Departures from prior studies named and explained",
+      "The relevance of the results stated",
+    ],
+    guidance:
+      "Discuss the results in the light of relevant literature that may affirm or digress from them, and indicate the relevance of the results. Use the guideline's comparative pattern — e.g. 'The results align with, or corroborate, what McNair (2023) found in his study that…' — naming the studies and explaining agreements and disagreements.",
+  },
+  {
+    key: "project-summary-findings",
+    heading: "Chapter Five — Summary of Findings",
+    wordMin: 300,
+    wordMax: 400,
+    appliesTo: "all",
+    checklist: [
+      "A brief overview of the major results of the study",
+      "Findings presented in line with the research questions or objectives",
+    ],
+    guidance:
+      "Give a brief overview of the major results of the study, presented in line with the research questions. Summarise; do not re-interpret.",
+  },
+  {
+    key: "project-conclusions",
+    heading: "Chapter Five — Conclusions",
+    wordMin: 300,
+    wordMax: 400,
+    appliesTo: "all",
+    checklist: [
+      "The overall meaning of the findings interpreted",
+      "Conclusions drawn only from the findings presented",
+    ],
+    guidance:
+      "Interpret the overall meaning of the findings. Draw conclusions only from what the data showed — no new results or citations.",
+  },
+  {
+    key: "project-recommendations",
+    heading: "Chapter Five — Recommendations and Suggestions for Further Research",
+    wordMin: 250,
+    wordMax: 400,
+    appliesTo: "all",
+    checklist: [
+      "Practical, theoretical or policy implications based on the findings",
+      "Recommendations addressed to the beneficiaries named in the significance section",
+      "Areas future researchers could investigate",
+    ],
+    guidance:
+      "Provide practical, theoretical or policy implications based on the findings, with recommendations addressed to the beneficiaries named in the significance section. Then highlight the areas future researchers could investigate.",
+  },
+  {
+    key: "references",
+    heading: "References",
+    wordMin: 0,
+    wordMax: 0,
+    appliesTo: "all",
+    checklist: [
+      "One consistent referencing style, applied to every entry",
+      "Every in-text citation appears in the list, and every entry is cited",
+    ],
+    guidance:
+      "Produce the reference list in one consistent style. Only include works cited in the text, and cite every work listed.",
+  },
+];
+
 /** Front matter that journals require even though the guideline does not itemise it. */
 export const FRONT_MATTER: GuidelineSection = {
   key: "abstract",
@@ -349,6 +738,9 @@ export function getSections(kind: ManuscriptKind, studyType: StudyType): Guideli
     const proposalBody = rest.filter((section) => section.key !== "results" && section.key !== "results-qualitative" && section.key !== "discussion");
     return [...proposalBody, ...PROPOSAL_ONLY_SECTIONS, ...references];
   }
+  if (kind === "project") {
+    return PROJECT_SECTIONS.filter((section) => appliesToStudy(section, studyType));
+  }
   return withFrontMatter;
 }
 
@@ -370,6 +762,7 @@ export const MANUSCRIPT_KINDS: { value: ManuscriptKind; label: string; blurb: st
   { value: "article", label: "Journal article", blurb: "Full manuscript written against the publication guideline." },
   { value: "proposal", label: "Research proposal", blurb: "Guideline sections plus work plan, ethics, expected outcomes and budget." },
   { value: "abstract", label: "Abstract only", blurb: "Structured abstract with keywords, for a conference or call for papers." },
+  { value: "project", label: "Undergraduate project", blurb: "Five-chapter project report to the undergraduate supervision framework: Background → Problem → Objectives → Literature → Methodology → Findings → Conclusions. 7,000–10,000 words." },
 ];
 
 export const STUDY_TYPES: { value: StudyType; label: string }[] = [

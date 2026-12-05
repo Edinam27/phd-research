@@ -88,6 +88,7 @@ const KIND_LABEL: Record<ManuscriptKind, string> = {
   article: "Journal article",
   proposal: "Research proposal",
   abstract: "Abstract",
+  project: "Undergraduate project",
 };
 
 const STATUS_TONE: Record<SectionStatus, Tone> = {
@@ -851,7 +852,7 @@ function SettingsForm({
       </Field>
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Kind" hint="Article, proposal or abstract only.">
+        <Field label="Kind" hint="Article, proposal, abstract or undergraduate project.">
           <Select
             value={form.kind}
             onChange={(event) => setForm({ ...form, kind: event.target.value as ManuscriptKind })}

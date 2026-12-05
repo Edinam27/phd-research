@@ -11,7 +11,7 @@ export type ResearchType =
   | "narrative-review"
   | "case-study"
   | "editorial";
-export type ManuscriptKind = "article" | "proposal" | "abstract";
+export type ManuscriptKind = "article" | "proposal" | "abstract" | "project";
 export type NotebookRole = "owner" | "editor" | "viewer";
 export type Verdict = "include" | "borderline" | "exclude";
 export type ReviewStatus = "draft" | "ai-drafted" | "reviewed" | "verified";

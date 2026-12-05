@@ -2,7 +2,7 @@ import { fail, toErrorResponse } from "@/lib/api";
 import { getCurrentUser } from "@/lib/auth";
 import { blocksToProse, parseSectionBlocks } from "@/lib/document-blocks";
 import { loadManuscriptContext, loadSections, manuscriptWordCount } from "@/lib/manuscripts";
-import { FULL_MANUSCRIPT } from "@/lib/guideline";
+import { wordTargetFor } from "@/lib/guideline";
 import { countWords } from "@/lib/utils";
 
 export const runtime = "nodejs";
@@ -98,7 +98,7 @@ export async function GET(request: Request, { params }: Params) {
       "",
       `**Template:** ${manuscript.kind} · **Design:** ${manuscript.studyType}`,
       manuscript.targetJournal ? `**Target journal:** ${manuscript.targetJournal}` : null,
-      `**Status:** ${manuscript.status} · **Word count:** ${words} (guideline target ${FULL_MANUSCRIPT.wordMin}-${FULL_MANUSCRIPT.wordMax})`,
+      `**Status:** ${manuscript.status} · **Word count:** ${words} (guideline target ${wordTargetFor(manuscript.kind).wordMin}-${wordTargetFor(manuscript.kind).wordMax})`,
       "",
       "---",
       "",
